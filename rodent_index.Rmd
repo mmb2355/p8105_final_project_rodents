@@ -1,9 +1,11 @@
 ---
 title: "Rodent Sightings in New York City (insert year range)"
 output: 
-    prettydoc::html_pretty:
-    theme: architect
-    toc: yes
+  html_document:
+    theme: simplex
+    css: styles.css
+    toc: true
+    toc_float: true
 editor_options: 
   chunk_output_type: console
 ---
