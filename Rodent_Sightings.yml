@@ -1,0 +1,16 @@
+name: "Rodent Sightings in New York City (insert year range)"
+output_dir: "."
+navbar:
+  title: "Home"
+  right:
+    - text: "data"
+      href: data.html
+    - text: "visualizations"
+      href: visualizations.html
+    - icon: fa-envelope fa-lg
+      href: mailto:<you@youremail.com>
+    - icon: fa-github fa-lg
+      href: http://github.com/mmb2355/
+output:
+  html_document:
+    theme: cerulean
