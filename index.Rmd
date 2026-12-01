@@ -41,4 +41,4 @@ History: [https://www.popsci.com/new-york-city-rats/](https://www.popsci.com/new
 
 Issue: [https://www.businessinsider.com/new-york-city-explosive-increase-rats-over-last-65-years-2023-3](https://www.businessinsider.com/new-york-city-explosive-increase-rats-over-last-65-years-2023-3)
 
-Github: [https://github.com/mmb2355/p8105_final_project_rodents.io](https://github.com/mmb2355/p8105_final_project_rodents.io)
+Github: [https://github.com/mmb2355/p8105_final_project_rodents](https://github.com/mmb2355/p8105_final_project_rodents)
