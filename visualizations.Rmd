@@ -9,3 +9,66 @@ output:
 editor_options: 
   chunk_output_type: console
 ---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(httr)
+library(p8105.datasets)
+```
+
+# Question 1: Do restaurants in some boroughs have higher odds of rodent violations?
+
+```{r, message = FALSE}
+# Load and clean restaurant inspection data
+data("rest_inspec")
+
+restaurant_inspection = rest_inspec |>
+rename(borough = boro) |>
+mutate(borough = str_to_title(borough)) |>
+filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")) |>
+mutate(borough = fct_relevel(borough, "Staten Island"))
+
+# Make a row for each restaurant and check if it had a rodent violation (08A)
+restaurant_rodent_status = restaurant_inspection |>
+group_by(camis, borough) |>
+summarize(rodent_violation = as.numeric(sum(violation_code == "08A", na.rm = TRUE) > 0))
+```
+
+```{r}
+# Find the percent of restaurants with a rodent violation in each borough
+borough_percent = restaurant_rodent_status |>
+group_by(borough) |>
+summarize(percent_rodent = mean(rodent_violation) * 100)
+
+# Make bar chart of percent of restaurants with a rodent violation by borough
+borough_percent |>
+mutate(borough = fct_reorder(borough, percent_rodent)) |>
+ggplot(aes(x = borough, y = percent_rodent)) +
+geom_col() +
+labs(
+title = "Percent of restaurants with a rodent violation by borough",
+x = "Borough",
+y = "Percent of restaurants"
+)
+```
+
+The plot shows Staten Island has the lowest percentage of restaurants with a rodent violation at approximately 56%, and the Bronx has the highest with approximately 69%. Brooklyn has the second highest (~ 62%), followed by Manhattan (~ 61%) and then Queens (~ 60%).
+
+```{r}
+# Run logistic regression model of rodent violations by borough
+borough_log_model = restaurant_rodent_status |>
+glm(rodent_violation ~ borough, data = _, family = binomial())
+
+borough_OR = borough_log_model |>
+broom::tidy() |>
+mutate(OR = exp(estimate)) |>
+filter(term != "(Intercept)") |>
+mutate(term = str_replace(term, "borough", ""))
+
+# Make table of odds ratios, using Staten Island as the reference
+borough_OR |>
+select(Borough = term, OR, p.value) |>
+knitr::kable(digits = 3)
+```
+
+Using Staten Island as the reference, restaurants in every other borough have higher odds of a rodent violation. Staten Island was used as the reference because it has the lowest percentage of restaurants with a rodent violation. Restaurants in the Bronx have 1.75 times the odds of a rodent violation compared to Staten Island, followed by Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR = 1.18). Since the p-values for all the odds ratios are less than alpha = 0.05, at the 5% level of significance, these differences are statistically significant.
