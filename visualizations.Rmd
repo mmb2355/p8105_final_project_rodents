@@ -117,3 +117,114 @@ knitr::kable()
 ```
 
 As seen in the line plot, all 5 boroughs follow the same pattern across the seasons. Complaints rise from February and peak in the summer from around May to July, then gradually drop through to December. Brooklyn has the most complaints every month, peaking at 1,254 complaints in July, with around 1,250 complaints each month from May to July. Manhattan is second, peaking at 997 complaints in June. Queens is third, peaking at 686 complaints in June, followed closely by the Bronx, peaking at 620 complaints in August. Staten Island has the fewest complaints all year, with 169 complaints at its peak in June. These numbers are taken from each borough's peak month, shown in the table above.
+
+# Question 3: Do some cuisines have higher odds of rodent violations than others?
+
+```{r, message = FALSE}
+# Load restaurant inspection data
+data("rest_inspec")
+
+# Create a binary variable for rodent violation
+restaurant_cuisine = rest_inspec |>
+  mutate(
+    rodent_violation = case_when(
+      violation_code == "08A" ~ 1,
+      TRUE ~ 0
+    )
+  )
+
+# Make one row for each restaurant and cuisine
+restaurant_cuisine_status = restaurant_cuisine |>
+  group_by(camis, cuisine_description) |>
+  summarize(
+    rodent_violation = max(rodent_violation)
+  ) |>
+  ungroup()
+
+# Find the number and percent of restaurants with a rodent violation for each cuisine
+cuisine_summary = restaurant_cuisine_status |>
+  group_by(cuisine_description) |>
+  summarize(
+    n_restaurants = n(),
+    percent_rodent = mean(rodent_violation) * 100
+  ) |>
+  arrange(desc(n_restaurants))
+```
+
+```{r}
+# Look at the most common cuisine categories
+cuisine_summary |>
+  head(15)
+```
+
+```{r}
+# Keep common cuisine categories for the logistic regression
+cuisine_model_df = restaurant_cuisine_status |>
+  filter(
+    cuisine_description %in% c(
+      "American",
+      "Chinese",
+      "Café/Coffee/Tea",
+      "Pizza",
+      "Italian",
+      "Mexican",
+      "Japanese",
+      "Latin (Cuban, Dominican, Puerto Rican, South & Central American)"
+    )
+  ) |>
+  mutate(
+    cuisine_description = fct_relevel(cuisine_description, "American")
+  )
+
+# Run logistic regression using American cuisine as the reference
+cuisine_log_model = cuisine_model_df |>
+  glm(
+    rodent_violation ~ cuisine_description,
+    data = _,
+    family = binomial()
+  )
+
+cuisine_log_model |>
+  broom::tidy()
+```
+
+```{r}
+# Calculate odds ratios and 95% confidence intervals
+cuisine_results = cuisine_log_model |>
+  broom::tidy(conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(conf.low),
+    CI_upper = exp(conf.high),
+    cuisine = str_replace(term, "cuisine_description", "")
+  )
+
+# Make table of odds ratios
+cuisine_results |>
+  select(cuisine, OR, CI_lower, CI_upper, p.value) |>
+  knitr::kable(digits = 3)
+```
+
+```{r}
+# Make forest plot of odds ratios by cuisine
+cuisine_results =
+  cuisine_results |>
+  mutate(
+    cuisine = fct_reorder(cuisine, OR)
+  )
+
+cuisine_results |>
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = "Odds of rodent violations by cuisine",
+    x = "Cuisine",
+    y = "Odds ratio compared with American cuisine"
+  )
+```
+
+The odds of a rodent violation differed across cuisine types. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
+

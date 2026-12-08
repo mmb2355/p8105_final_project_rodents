@@ -607,6 +607,213 @@ complaints all year, with 169 complaints at its peak in June. These
 numbers are taken from each borough’s peak month, shown in the table
 above.</p>
 </div>
+<div
+id="question-3-do-some-cuisines-have-higher-odds-of-rodent-violations-than-others"
+class="section level1">
+<h1>Question 3: Do some cuisines have higher odds of rodent violations
+than others?</h1>
+<pre class="r"><code># Load restaurant inspection data
+data(&quot;rest_inspec&quot;)
+
+# Create a binary variable for rodent violation
+restaurant_cuisine = rest_inspec |&gt;
+  mutate(
+    rodent_violation = case_when(
+      violation_code == &quot;08A&quot; ~ 1,
+      TRUE ~ 0
+    )
+  )
+
+# Make one row for each restaurant and cuisine
+restaurant_cuisine_status = restaurant_cuisine |&gt;
+  group_by(camis, cuisine_description) |&gt;
+  summarize(
+    rodent_violation = max(rodent_violation)
+  ) |&gt;
+  ungroup()
+
+# Find the number and percent of restaurants with a rodent violation for each cuisine
+cuisine_summary = restaurant_cuisine_status |&gt;
+  group_by(cuisine_description) |&gt;
+  summarize(
+    n_restaurants = n(),
+    percent_rodent = mean(rodent_violation) * 100
+  ) |&gt;
+  arrange(desc(n_restaurants))</code></pre>
+<pre class="r"><code># Look at the most common cuisine categories
+cuisine_summary |&gt;
+  head(15)</code></pre>
+<pre><code>## # A tibble: 15 × 3
+##    cuisine_description                              n_restaurants percent_rodent
+##    &lt;chr&gt;                                                    &lt;int&gt;          &lt;dbl&gt;
+##  1 American                                                  5742          63.7 
+##  2 Chinese                                                   2383          70.7 
+##  3 Café/Coffee/Tea                                           1799          49.2 
+##  4 Other                                                     1525           5.05
+##  5 Pizza                                                     1210          66.9 
+##  6 Italian                                                    965          68.3 
+##  7 Mexican                                                    957          70.5 
+##  8 Japanese                                                   872          62.3 
+##  9 Latin (Cuban, Dominican, Puerto Rican, South &amp; …           833          77.7 
+## 10 Bakery                                                     748          67.1 
+## 11 Caribbean                                                  704          78.8 
+## 12 Spanish                                                    633          73.1 
+## 13 Donuts                                                     525          45.0 
+## 14 Chicken                                                    511          70.6 
+## 15 Pizza/Italian                                              476          73.1</code></pre>
+<pre class="r"><code># Keep common cuisine categories for the logistic regression
+cuisine_model_df = restaurant_cuisine_status |&gt;
+  filter(
+    cuisine_description %in% c(
+      &quot;American&quot;,
+      &quot;Chinese&quot;,
+      &quot;Café/Coffee/Tea&quot;,
+      &quot;Pizza&quot;,
+      &quot;Italian&quot;,
+      &quot;Mexican&quot;,
+      &quot;Japanese&quot;,
+      &quot;Latin (Cuban, Dominican, Puerto Rican, South &amp; Central American)&quot;
+    )
+  ) |&gt;
+  mutate(
+    cuisine_description = fct_relevel(cuisine_description, &quot;American&quot;)
+  )
+
+# Run logistic regression using American cuisine as the reference
+cuisine_log_model = cuisine_model_df |&gt;
+  glm(
+    rodent_violation ~ cuisine_description,
+    data = _,
+    family = binomial()
+  )
+
+cuisine_log_model |&gt;
+  broom::tidy()</code></pre>
+<pre><code>## # A tibble: 8 × 5
+##   term                                     estimate std.error statistic  p.value
+##   &lt;chr&gt;                                       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+## 1 (Intercept)                                0.563     0.0274    20.5   2.14e-93
+## 2 cuisine_descriptionCafé/Coffee/Tea        -0.595     0.0546   -10.9   1.12e-27
+## 3 cuisine_descriptionChinese                 0.319     0.0527     6.04  1.50e- 9
+## 4 cuisine_descriptionItalian                 0.205     0.0744     2.75  6.00e- 3
+## 5 cuisine_descriptionJapanese               -0.0616    0.0751    -0.820 4.12e- 1
+## 6 cuisine_descriptionLatin (Cuban, Domini…   0.684     0.0876     7.81  5.85e-15
+## 7 cuisine_descriptionMexican                 0.310     0.0760     4.08  4.51e- 5
+## 8 cuisine_descriptionPizza                   0.139     0.0670     2.08  3.76e- 2</code></pre>
+<pre class="r"><code># Calculate odds ratios and 95% confidence intervals
+cuisine_results = cuisine_log_model |&gt;
+  broom::tidy(conf.int = TRUE) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(conf.low),
+    CI_upper = exp(conf.high),
+    cuisine = str_replace(term, &quot;cuisine_description&quot;, &quot;&quot;)
+  )
+
+# Make table of odds ratios
+cuisine_results |&gt;
+  select(cuisine, OR, CI_lower, CI_upper, p.value) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<colgroup>
+<col width="67%" />
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">cuisine</th>
+<th align="right">OR</th>
+<th align="right">CI_lower</th>
+<th align="right">CI_upper</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Café/Coffee/Tea</td>
+<td align="right">0.552</td>
+<td align="right">0.496</td>
+<td align="right">0.614</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Chinese</td>
+<td align="right">1.375</td>
+<td align="right">1.241</td>
+<td align="right">1.526</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Italian</td>
+<td align="right">1.227</td>
+<td align="right">1.061</td>
+<td align="right">1.421</td>
+<td align="right">0.006</td>
+</tr>
+<tr class="even">
+<td align="left">Japanese</td>
+<td align="right">0.940</td>
+<td align="right">0.812</td>
+<td align="right">1.090</td>
+<td align="right">0.412</td>
+</tr>
+<tr class="odd">
+<td align="left">Latin (Cuban, Dominican, Puerto Rican, South &amp;
+Central American)</td>
+<td align="right">1.982</td>
+<td align="right">1.673</td>
+<td align="right">2.358</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Mexican</td>
+<td align="right">1.364</td>
+<td align="right">1.176</td>
+<td align="right">1.585</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Pizza</td>
+<td align="right">1.149</td>
+<td align="right">1.009</td>
+<td align="right">1.311</td>
+<td align="right">0.038</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code># Make forest plot of odds ratios by cuisine
+cuisine_results =
+  cuisine_results |&gt;
+  mutate(
+    cuisine = fct_reorder(cuisine, OR)
+  )
+
+cuisine_results |&gt;
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = &quot;Odds of rodent violations by cuisine&quot;,
+    x = &quot;Cuisine&quot;,
+    y = &quot;Odds ratio compared with American cuisine&quot;
+  )</code></pre>
+<p><img src="visualizations_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<p>The odds of a rodent violation differed across cuisine types. Using
+American cuisine as the reference, Latin restaurants had the highest
+odds of a rodent violation, with about 1.98 times the odds compared to
+American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian
+(OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds.
+Café/Coffee/Tea restaurants had lower odds of a rodent violation, with
+an OR of 0.55. These differences were statistically significant because
+their p-values were below 0.05. Japanese restaurants were not
+significantly different from American restaurants because the p-value
+was above 0.05.</p>
+</div>
 
 
 
