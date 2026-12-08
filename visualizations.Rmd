@@ -72,3 +72,48 @@ knitr::kable(digits = 3)
 ```
 
 Using Staten Island as the reference, restaurants in every other borough have higher odds of a rodent violation. Staten Island was used as the reference because it has the lowest percentage of restaurants with a rodent violation. Restaurants in the Bronx have 1.75 times the odds of a rodent violation compared to Staten Island, followed by Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR = 1.18). Since the p-values for all the odds ratios are less than alpha = 0.05, at the 5% level of significance, these differences are statistically significant.
+
+# Question 2: Do rodent complaints change by month in 2025?
+
+```{r, message = FALSE}
+# Import the rodent complaint data (same as data.Rmd)
+rodent_df = GET("https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv") |>
+content("parsed")
+
+# Clean rodent complaint data (same as data.Rmd)
+rodent_df = rodent_df |>
+janitor::clean_names() |>
+select(created_date, descriptor, incident_zip, borough, latitude, longitude) |>
+mutate(
+borough = str_to_title(borough),
+month = lubridate::floor_date(created_date, unit = "month")
+)
+
+# Only keep data from 2025 and the 5 boroughs
+rodent_complaints_2025 = rodent_df |>
+filter(lubridate::year(created_date) == 2025) |>
+filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"))
+
+# Count number of rodent complaints in each borough, per month
+monthly_complaints = rodent_complaints_2025 |>
+group_by(borough, month) |>
+summarize(n_complaints = n())
+```
+
+```{r, fig.width = 10, fig.asp = .6, out.width = "100%"}
+# Make line plot of rodent complaints by month per borough
+monthly_complaints |>
+mutate(month = lubridate::month(month, label = TRUE)) |>
+ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) + geom_point() + geom_line() + labs(title = "Rodent complaints by month in 2025", x = "Month", y = "Number of complaints", color = "Borough")
+```
+
+```{r}
+# Make table with monthly rodent complaints per borough
+monthly_complaints |>
+mutate(month = lubridate::month(month, label = TRUE)) |>
+pivot_wider(names_from = borough, values_from = n_complaints) |>
+rename(Month = month) |>
+knitr::kable()
+```
+
+As seen in the line plot, all 5 boroughs follow the same pattern across the seasons. Complaints rise from February and peak in the summer from around May to July, then gradually drop through to December. Brooklyn has the most complaints every month, peaking at 1,254 complaints in July, with around 1,250 complaints each month from May to July. Manhattan is second, peaking at 997 complaints in June. Queens is third, peaking at 686 complaints in June, followed closely by the Bronx, peaking at 620 complaints in August. Staten Island has the fewest complaints all year, with 169 complaints at its peak in June. These numbers are taken from each borough's peak month, shown in the table above.

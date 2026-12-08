@@ -449,6 +449,164 @@ Since the p-values for all the odds ratios are less than alpha = 0.05,
 at the 5% level of significance, these differences are statistically
 significant.</p>
 </div>
+<div id="question-2-do-rodent-complaints-change-by-month-in-2025"
+class="section level1">
+<h1>Question 2: Do rodent complaints change by month in 2025?</h1>
+<pre class="r"><code># Import the rodent complaint data (same as data.Rmd)
+rodent_df = GET(&quot;https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv&quot;) |&gt;
+content(&quot;parsed&quot;)
+
+# Clean rodent complaint data (same as data.Rmd)
+rodent_df = rodent_df |&gt;
+janitor::clean_names() |&gt;
+select(created_date, descriptor, incident_zip, borough, latitude, longitude) |&gt;
+mutate(
+borough = str_to_title(borough),
+month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
+)
+
+# Only keep data from 2025 and the 5 boroughs
+rodent_complaints_2025 = rodent_df |&gt;
+filter(lubridate::year(created_date) == 2025) |&gt;
+filter(borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;))
+
+# Count number of rodent complaints in each borough, per month
+monthly_complaints = rodent_complaints_2025 |&gt;
+group_by(borough, month) |&gt;
+summarize(n_complaints = n())</code></pre>
+<pre class="r"><code># Make line plot of rodent complaints by month per borough
+monthly_complaints |&gt;
+mutate(month = lubridate::month(month, label = TRUE)) |&gt;
+ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) + geom_point() + geom_line() + labs(title = &quot;Rodent complaints by month in 2025&quot;, x = &quot;Month&quot;, y = &quot;Number of complaints&quot;, color = &quot;Borough&quot;)</code></pre>
+<p><img src="visualizations_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
+<pre class="r"><code># Make table with monthly rodent complaints per borough
+monthly_complaints |&gt;
+mutate(month = lubridate::month(month, label = TRUE)) |&gt;
+pivot_wider(names_from = borough, values_from = n_complaints) |&gt;
+rename(Month = month) |&gt;
+knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Month</th>
+<th align="right">Bronx</th>
+<th align="right">Brooklyn</th>
+<th align="right">Manhattan</th>
+<th align="right">Queens</th>
+<th align="right">Staten Island</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Jan</td>
+<td align="right">351</td>
+<td align="right">706</td>
+<td align="right">748</td>
+<td align="right">315</td>
+<td align="right">60</td>
+</tr>
+<tr class="even">
+<td align="left">Feb</td>
+<td align="right">365</td>
+<td align="right">691</td>
+<td align="right">626</td>
+<td align="right">340</td>
+<td align="right">55</td>
+</tr>
+<tr class="odd">
+<td align="left">Mar</td>
+<td align="right">458</td>
+<td align="right">1003</td>
+<td align="right">832</td>
+<td align="right">520</td>
+<td align="right">83</td>
+</tr>
+<tr class="even">
+<td align="left">Apr</td>
+<td align="right">423</td>
+<td align="right">1069</td>
+<td align="right">805</td>
+<td align="right">510</td>
+<td align="right">96</td>
+</tr>
+<tr class="odd">
+<td align="left">May</td>
+<td align="right">512</td>
+<td align="right">1248</td>
+<td align="right">884</td>
+<td align="right">561</td>
+<td align="right">127</td>
+</tr>
+<tr class="even">
+<td align="left">Jun</td>
+<td align="right">591</td>
+<td align="right">1251</td>
+<td align="right">997</td>
+<td align="right">686</td>
+<td align="right">169</td>
+</tr>
+<tr class="odd">
+<td align="left">Jul</td>
+<td align="right">613</td>
+<td align="right">1254</td>
+<td align="right">967</td>
+<td align="right">643</td>
+<td align="right">158</td>
+</tr>
+<tr class="even">
+<td align="left">Aug</td>
+<td align="right">620</td>
+<td align="right">1121</td>
+<td align="right">884</td>
+<td align="right">637</td>
+<td align="right">126</td>
+</tr>
+<tr class="odd">
+<td align="left">Sep</td>
+<td align="right">412</td>
+<td align="right">1058</td>
+<td align="right">747</td>
+<td align="right">470</td>
+<td align="right">98</td>
+</tr>
+<tr class="even">
+<td align="left">Oct</td>
+<td align="right">291</td>
+<td align="right">765</td>
+<td align="right">492</td>
+<td align="right">307</td>
+<td align="right">80</td>
+</tr>
+<tr class="odd">
+<td align="left">Nov</td>
+<td align="right">257</td>
+<td align="right">474</td>
+<td align="right">357</td>
+<td align="right">225</td>
+<td align="right">41</td>
+</tr>
+<tr class="even">
+<td align="left">Dec</td>
+<td align="right">212</td>
+<td align="right">405</td>
+<td align="right">292</td>
+<td align="right">187</td>
+<td align="right">37</td>
+</tr>
+</tbody>
+</table>
+<p>As seen in the line plot, all 5 boroughs follow the same pattern
+across the seasons. Complaints rise from February and peak in the summer
+from around May to July, then gradually drop through to December.
+Brooklyn has the most complaints every month, peaking at 1,254
+complaints in July, with around 1,250 complaints each month from May to
+July. Manhattan is second, peaking at 997 complaints in June. Queens is
+third, peaking at 686 complaints in June, followed closely by the Bronx,
+peaking at 620 complaints in August. Staten Island has the fewest
+complaints all year, with 169 complaints at its peak in June. These
+numbers are taken from each borough’s peak month, shown in the table
+above.</p>
+</div>
 
 
 
