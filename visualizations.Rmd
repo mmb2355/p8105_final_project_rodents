@@ -158,7 +158,7 @@ cuisine_summary |>
 ```
 
 ```{r}
-# Keep common cuisine categories for the logistic regression
+# Keep the most common cuisine categories for the logistic regression
 cuisine_model_df = restaurant_cuisine_status |>
   filter(
     cuisine_description %in% c(
@@ -226,5 +226,5 @@ cuisine_results |>
   )
 ```
 
-The odds of a rodent violation differed across cuisine types. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
+The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because it does not represent a specific cuisine type. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
 

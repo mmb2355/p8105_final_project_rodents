@@ -661,7 +661,7 @@ cuisine_summary |&gt;
 ## 13 Donuts                                                     525          45.0 
 ## 14 Chicken                                                    511          70.6 
 ## 15 Pizza/Italian                                              476          73.1</code></pre>
-<pre class="r"><code># Keep common cuisine categories for the logistic regression
+<pre class="r"><code># Keep the most common cuisine categories for the logistic regression
 cuisine_model_df = restaurant_cuisine_status |&gt;
   filter(
     cuisine_description %in% c(
@@ -803,16 +803,17 @@ cuisine_results |&gt;
     y = &quot;Odds ratio compared with American cuisine&quot;
   )</code></pre>
 <p><img src="visualizations_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
-<p>The odds of a rodent violation differed across cuisine types. Using
-American cuisine as the reference, Latin restaurants had the highest
-odds of a rodent violation, with about 1.98 times the odds compared to
-American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian
-(OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds.
-Café/Coffee/Tea restaurants had lower odds of a rodent violation, with
-an OR of 0.55. These differences were statistically significant because
-their p-values were below 0.05. Japanese restaurants were not
-significantly different from American restaurants because the p-value
-was above 0.05.</p>
+<p>The odds of a rodent violation differed across cuisine types. We
+excluded the “Other” category because it does not represent a specific
+cuisine type. Using American cuisine as the reference, Latin restaurants
+had the highest odds of a rodent violation, with about 1.98 times the
+odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR
+= 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had
+higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent
+violation, with an OR of 0.55. These differences were statistically
+significant because their p-values were below 0.05. Japanese restaurants
+were not significantly different from American restaurants because the
+p-value was above 0.05.</p>
 </div>
 
 
