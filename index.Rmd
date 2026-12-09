@@ -26,7 +26,7 @@ As students who are not native to New York, we have had encounters with rodents.
 
 # Visualizations
 
-To explore our findings, we explored the following questions:
+To explore our findings, we addressed the following questions:
 
 * Do restaurants in some boroughs have higher odds of rodent violations?
 * Do rodent complaints change by month in 2025?
