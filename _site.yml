@@ -3,10 +3,10 @@ output_dir: "."
 navbar:
   title: "Home"
   right:
-    - text: "data"
-      href: data.html
     - text: "visualizations"
       href: visualizations.html
+    - text: "data"
+      href: data.html
     - icon: fa-envelope fa-lg
       href: mailto:<you@youremail.com>
     - icon: fa-github fa-lg

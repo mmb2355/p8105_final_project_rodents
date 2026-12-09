@@ -9,3 +9,222 @@ output:
 editor_options: 
   chunk_output_type: console
 ---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(httr)
+library(p8105.datasets)
+```
+
+# Question 1: Do restaurants in some boroughs have higher odds of rodent violations?
+
+```{r, message = FALSE}
+# Load and clean restaurant inspection data
+data("rest_inspec")
+
+restaurant_inspection = rest_inspec |>
+rename(borough = boro) |>
+mutate(borough = str_to_title(borough)) |>
+filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")) |>
+mutate(borough = fct_relevel(borough, "Staten Island"))
+
+# Make a row for each restaurant and check if it had a rodent violation (08A)
+restaurant_rodent_status = restaurant_inspection |>
+group_by(camis, borough) |>
+summarize(rodent_violation = as.numeric(sum(violation_code == "08A", na.rm = TRUE) > 0))
+```
+
+```{r}
+# Find the percent of restaurants with a rodent violation in each borough
+borough_percent = restaurant_rodent_status |>
+group_by(borough) |>
+summarize(percent_rodent = mean(rodent_violation) * 100)
+
+# Make bar chart of percent of restaurants with a rodent violation by borough
+borough_percent |>
+mutate(borough = fct_reorder(borough, percent_rodent)) |>
+ggplot(aes(x = borough, y = percent_rodent)) +
+geom_col() +
+labs(
+title = "Percent of restaurants with a rodent violation by borough",
+x = "Borough",
+y = "Percent of restaurants"
+)
+```
+
+The plot shows Staten Island has the lowest percentage of restaurants with a rodent violation at approximately 56%, and the Bronx has the highest with approximately 69%. Brooklyn has the second highest (~ 62%), followed by Manhattan (~ 61%) and then Queens (~ 60%).
+
+```{r}
+# Run logistic regression model of rodent violations by borough
+borough_log_model = restaurant_rodent_status |>
+glm(rodent_violation ~ borough, data = _, family = binomial())
+
+borough_OR = borough_log_model |>
+broom::tidy() |>
+mutate(OR = exp(estimate)) |>
+filter(term != "(Intercept)") |>
+mutate(term = str_replace(term, "borough", ""))
+
+# Make table of odds ratios, using Staten Island as the reference
+borough_OR |>
+select(Borough = term, OR, p.value) |>
+knitr::kable(digits = 3)
+```
+
+Using Staten Island as the reference, restaurants in every other borough have higher odds of a rodent violation. Staten Island was used as the reference because it has the lowest percentage of restaurants with a rodent violation. Restaurants in the Bronx have 1.75 times the odds of a rodent violation compared to Staten Island, followed by Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR = 1.18). Since the p-values for all the odds ratios are less than alpha = 0.05, at the 5% level of significance, these differences are statistically significant.
+
+# Question 2: Do rodent complaints change by month in 2025?
+
+```{r, message = FALSE}
+# Import the rodent complaint data (same as data.Rmd)
+rodent_df = GET("https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv") |>
+content("parsed")
+
+# Clean rodent complaint data (same as data.Rmd)
+rodent_df = rodent_df |>
+janitor::clean_names() |>
+select(created_date, descriptor, incident_zip, borough, latitude, longitude) |>
+mutate(
+borough = str_to_title(borough),
+month = lubridate::floor_date(created_date, unit = "month")
+)
+
+# Only keep data from 2025 and the 5 boroughs
+rodent_complaints_2025 = rodent_df |>
+filter(lubridate::year(created_date) == 2025) |>
+filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"))
+
+# Count number of rodent complaints in each borough, per month
+monthly_complaints = rodent_complaints_2025 |>
+group_by(borough, month) |>
+summarize(n_complaints = n())
+```
+
+```{r, fig.width = 10, fig.asp = .6, out.width = "100%"}
+# Make line plot of rodent complaints by month per borough
+monthly_complaints |>
+mutate(month = lubridate::month(month, label = TRUE)) |>
+ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) + geom_point() + geom_line() + labs(title = "Rodent complaints by month in 2025", x = "Month", y = "Number of complaints", color = "Borough")
+```
+
+```{r}
+# Make table with monthly rodent complaints per borough
+monthly_complaints |>
+mutate(month = lubridate::month(month, label = TRUE)) |>
+pivot_wider(names_from = borough, values_from = n_complaints) |>
+rename(Month = month) |>
+knitr::kable()
+```
+
+As seen in the line plot, all 5 boroughs follow the same pattern across the seasons. Complaints rise from February and peak in the summer from around May to July, then gradually drop through to December. Brooklyn has the most complaints every month, peaking at 1,254 complaints in July, with around 1,250 complaints each month from May to July. Manhattan is second, peaking at 997 complaints in June. Queens is third, peaking at 686 complaints in June, followed closely by the Bronx, peaking at 620 complaints in August. Staten Island has the fewest complaints all year, with 169 complaints at its peak in June. These numbers are taken from each borough's peak month, shown in the table above.
+
+# Question 3: Do some cuisines have higher odds of rodent violations than others?
+
+```{r, message = FALSE}
+# Load restaurant inspection data
+data("rest_inspec")
+
+# Create a binary variable for rodent violation
+restaurant_cuisine = rest_inspec |>
+  mutate(
+    rodent_violation = case_when(
+      violation_code == "08A" ~ 1,
+      TRUE ~ 0
+    )
+  )
+
+# Make one row for each restaurant and cuisine
+restaurant_cuisine_status = restaurant_cuisine |>
+  group_by(camis, cuisine_description) |>
+  summarize(
+    rodent_violation = max(rodent_violation)
+  ) |>
+  ungroup()
+
+# Find the number and percent of restaurants with a rodent violation for each cuisine
+cuisine_summary = restaurant_cuisine_status |>
+  group_by(cuisine_description) |>
+  summarize(
+    n_restaurants = n(),
+    percent_rodent = mean(rodent_violation) * 100
+  ) |>
+  arrange(desc(n_restaurants))
+```
+
+```{r}
+# Look at the most common cuisine categories
+cuisine_summary |>
+  head(15)
+```
+
+```{r}
+# Keep the most common cuisine categories for the logistic regression
+cuisine_model_df = restaurant_cuisine_status |>
+  filter(
+    cuisine_description %in% c(
+      "American",
+      "Chinese",
+      "Café/Coffee/Tea",
+      "Pizza",
+      "Italian",
+      "Mexican",
+      "Japanese",
+      "Latin (Cuban, Dominican, Puerto Rican, South & Central American)"
+    )
+  ) |>
+  mutate(
+    cuisine_description = fct_relevel(cuisine_description, "American")
+  )
+
+# Run logistic regression using American cuisine as the reference
+cuisine_log_model = cuisine_model_df |>
+  glm(
+    rodent_violation ~ cuisine_description,
+    data = _,
+    family = binomial()
+  )
+
+cuisine_log_model |>
+  broom::tidy()
+```
+
+```{r}
+# Calculate odds ratios and 95% confidence intervals
+cuisine_results = cuisine_log_model |>
+  broom::tidy(conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(conf.low),
+    CI_upper = exp(conf.high),
+    cuisine = str_replace(term, "cuisine_description", "")
+  )
+
+# Make table of odds ratios
+cuisine_results |>
+  select(cuisine, OR, CI_lower, CI_upper, p.value) |>
+  knitr::kable(digits = 3)
+```
+
+```{r}
+# Make forest plot of odds ratios by cuisine
+cuisine_results =
+  cuisine_results |>
+  mutate(
+    cuisine = fct_reorder(cuisine, OR)
+  )
+
+cuisine_results |>
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = "Odds of rodent violations by cuisine",
+    x = "Cuisine",
+    y = "Odds ratio compared with American cuisine"
+  )
+```
+
+The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because it does not represent a specific cuisine type. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
+

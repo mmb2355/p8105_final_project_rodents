@@ -356,7 +356,465 @@ div.tocify {
 </div>
 
 
+<div
+id="question-1-do-restaurants-in-some-boroughs-have-higher-odds-of-rodent-violations"
+class="section level1">
+<h1>Question 1: Do restaurants in some boroughs have higher odds of
+rodent violations?</h1>
+<pre class="r"><code># Load and clean restaurant inspection data
+data(&quot;rest_inspec&quot;)
 
+restaurant_inspection = rest_inspec |&gt;
+rename(borough = boro) |&gt;
+mutate(borough = str_to_title(borough)) |&gt;
+filter(borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;)) |&gt;
+mutate(borough = fct_relevel(borough, &quot;Staten Island&quot;))
+
+# Make a row for each restaurant and check if it had a rodent violation (08A)
+restaurant_rodent_status = restaurant_inspection |&gt;
+group_by(camis, borough) |&gt;
+summarize(rodent_violation = as.numeric(sum(violation_code == &quot;08A&quot;, na.rm = TRUE) &gt; 0))</code></pre>
+<pre class="r"><code># Find the percent of restaurants with a rodent violation in each borough
+borough_percent = restaurant_rodent_status |&gt;
+group_by(borough) |&gt;
+summarize(percent_rodent = mean(rodent_violation) * 100)
+
+# Make bar chart of percent of restaurants with a rodent violation by borough
+borough_percent |&gt;
+mutate(borough = fct_reorder(borough, percent_rodent)) |&gt;
+ggplot(aes(x = borough, y = percent_rodent)) +
+geom_col() +
+labs(
+title = &quot;Percent of restaurants with a rodent violation by borough&quot;,
+x = &quot;Borough&quot;,
+y = &quot;Percent of restaurants&quot;
+)</code></pre>
+<p><img src="visualizations_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+<p>The plot shows Staten Island has the lowest percentage of restaurants
+with a rodent violation at approximately 56%, and the Bronx has the
+highest with approximately 69%. Brooklyn has the second highest (~ 62%),
+followed by Manhattan (~ 61%) and then Queens (~ 60%).</p>
+<pre class="r"><code># Run logistic regression model of rodent violations by borough
+borough_log_model = restaurant_rodent_status |&gt;
+glm(rodent_violation ~ borough, data = _, family = binomial())
+
+borough_OR = borough_log_model |&gt;
+broom::tidy() |&gt;
+mutate(OR = exp(estimate)) |&gt;
+filter(term != &quot;(Intercept)&quot;) |&gt;
+mutate(term = str_replace(term, &quot;borough&quot;, &quot;&quot;))
+
+# Make table of odds ratios, using Staten Island as the reference
+borough_OR |&gt;
+select(Borough = term, OR, p.value) |&gt;
+knitr::kable(digits = 3)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">OR</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">1.749</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn</td>
+<td align="right">1.251</td>
+<td align="right">0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="right">1.194</td>
+<td align="right">0.009</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">1.182</td>
+<td align="right">0.017</td>
+</tr>
+</tbody>
+</table>
+<p>Using Staten Island as the reference, restaurants in every other
+borough have higher odds of a rodent violation. Staten Island was used
+as the reference because it has the lowest percentage of restaurants
+with a rodent violation. Restaurants in the Bronx have 1.75 times the
+odds of a rodent violation compared to Staten Island, followed by
+Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR = 1.18).
+Since the p-values for all the odds ratios are less than alpha = 0.05,
+at the 5% level of significance, these differences are statistically
+significant.</p>
+</div>
+<div id="question-2-do-rodent-complaints-change-by-month-in-2025"
+class="section level1">
+<h1>Question 2: Do rodent complaints change by month in 2025?</h1>
+<pre class="r"><code># Import the rodent complaint data (same as data.Rmd)
+rodent_df = GET(&quot;https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv&quot;) |&gt;
+content(&quot;parsed&quot;)
+
+# Clean rodent complaint data (same as data.Rmd)
+rodent_df = rodent_df |&gt;
+janitor::clean_names() |&gt;
+select(created_date, descriptor, incident_zip, borough, latitude, longitude) |&gt;
+mutate(
+borough = str_to_title(borough),
+month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
+)
+
+# Only keep data from 2025 and the 5 boroughs
+rodent_complaints_2025 = rodent_df |&gt;
+filter(lubridate::year(created_date) == 2025) |&gt;
+filter(borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;))
+
+# Count number of rodent complaints in each borough, per month
+monthly_complaints = rodent_complaints_2025 |&gt;
+group_by(borough, month) |&gt;
+summarize(n_complaints = n())</code></pre>
+<pre class="r"><code># Make line plot of rodent complaints by month per borough
+monthly_complaints |&gt;
+mutate(month = lubridate::month(month, label = TRUE)) |&gt;
+ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) + geom_point() + geom_line() + labs(title = &quot;Rodent complaints by month in 2025&quot;, x = &quot;Month&quot;, y = &quot;Number of complaints&quot;, color = &quot;Borough&quot;)</code></pre>
+<p><img src="visualizations_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
+<pre class="r"><code># Make table with monthly rodent complaints per borough
+monthly_complaints |&gt;
+mutate(month = lubridate::month(month, label = TRUE)) |&gt;
+pivot_wider(names_from = borough, values_from = n_complaints) |&gt;
+rename(Month = month) |&gt;
+knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Month</th>
+<th align="right">Bronx</th>
+<th align="right">Brooklyn</th>
+<th align="right">Manhattan</th>
+<th align="right">Queens</th>
+<th align="right">Staten Island</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Jan</td>
+<td align="right">351</td>
+<td align="right">706</td>
+<td align="right">748</td>
+<td align="right">315</td>
+<td align="right">60</td>
+</tr>
+<tr class="even">
+<td align="left">Feb</td>
+<td align="right">365</td>
+<td align="right">691</td>
+<td align="right">626</td>
+<td align="right">340</td>
+<td align="right">55</td>
+</tr>
+<tr class="odd">
+<td align="left">Mar</td>
+<td align="right">458</td>
+<td align="right">1003</td>
+<td align="right">832</td>
+<td align="right">520</td>
+<td align="right">83</td>
+</tr>
+<tr class="even">
+<td align="left">Apr</td>
+<td align="right">423</td>
+<td align="right">1069</td>
+<td align="right">805</td>
+<td align="right">510</td>
+<td align="right">96</td>
+</tr>
+<tr class="odd">
+<td align="left">May</td>
+<td align="right">512</td>
+<td align="right">1248</td>
+<td align="right">884</td>
+<td align="right">561</td>
+<td align="right">127</td>
+</tr>
+<tr class="even">
+<td align="left">Jun</td>
+<td align="right">591</td>
+<td align="right">1251</td>
+<td align="right">997</td>
+<td align="right">686</td>
+<td align="right">169</td>
+</tr>
+<tr class="odd">
+<td align="left">Jul</td>
+<td align="right">613</td>
+<td align="right">1254</td>
+<td align="right">967</td>
+<td align="right">643</td>
+<td align="right">158</td>
+</tr>
+<tr class="even">
+<td align="left">Aug</td>
+<td align="right">620</td>
+<td align="right">1121</td>
+<td align="right">884</td>
+<td align="right">637</td>
+<td align="right">126</td>
+</tr>
+<tr class="odd">
+<td align="left">Sep</td>
+<td align="right">412</td>
+<td align="right">1058</td>
+<td align="right">747</td>
+<td align="right">470</td>
+<td align="right">98</td>
+</tr>
+<tr class="even">
+<td align="left">Oct</td>
+<td align="right">291</td>
+<td align="right">765</td>
+<td align="right">492</td>
+<td align="right">307</td>
+<td align="right">80</td>
+</tr>
+<tr class="odd">
+<td align="left">Nov</td>
+<td align="right">257</td>
+<td align="right">474</td>
+<td align="right">357</td>
+<td align="right">225</td>
+<td align="right">41</td>
+</tr>
+<tr class="even">
+<td align="left">Dec</td>
+<td align="right">212</td>
+<td align="right">405</td>
+<td align="right">292</td>
+<td align="right">187</td>
+<td align="right">37</td>
+</tr>
+</tbody>
+</table>
+<p>As seen in the line plot, all 5 boroughs follow the same pattern
+across the seasons. Complaints rise from February and peak in the summer
+from around May to July, then gradually drop through to December.
+Brooklyn has the most complaints every month, peaking at 1,254
+complaints in July, with around 1,250 complaints each month from May to
+July. Manhattan is second, peaking at 997 complaints in June. Queens is
+third, peaking at 686 complaints in June, followed closely by the Bronx,
+peaking at 620 complaints in August. Staten Island has the fewest
+complaints all year, with 169 complaints at its peak in June. These
+numbers are taken from each borough’s peak month, shown in the table
+above.</p>
+</div>
+<div
+id="question-3-do-some-cuisines-have-higher-odds-of-rodent-violations-than-others"
+class="section level1">
+<h1>Question 3: Do some cuisines have higher odds of rodent violations
+than others?</h1>
+<pre class="r"><code># Load restaurant inspection data
+data(&quot;rest_inspec&quot;)
+
+# Create a binary variable for rodent violation
+restaurant_cuisine = rest_inspec |&gt;
+  mutate(
+    rodent_violation = case_when(
+      violation_code == &quot;08A&quot; ~ 1,
+      TRUE ~ 0
+    )
+  )
+
+# Make one row for each restaurant and cuisine
+restaurant_cuisine_status = restaurant_cuisine |&gt;
+  group_by(camis, cuisine_description) |&gt;
+  summarize(
+    rodent_violation = max(rodent_violation)
+  ) |&gt;
+  ungroup()
+
+# Find the number and percent of restaurants with a rodent violation for each cuisine
+cuisine_summary = restaurant_cuisine_status |&gt;
+  group_by(cuisine_description) |&gt;
+  summarize(
+    n_restaurants = n(),
+    percent_rodent = mean(rodent_violation) * 100
+  ) |&gt;
+  arrange(desc(n_restaurants))</code></pre>
+<pre class="r"><code># Look at the most common cuisine categories
+cuisine_summary |&gt;
+  head(15)</code></pre>
+<pre><code>## # A tibble: 15 × 3
+##    cuisine_description                              n_restaurants percent_rodent
+##    &lt;chr&gt;                                                    &lt;int&gt;          &lt;dbl&gt;
+##  1 American                                                  5742          63.7 
+##  2 Chinese                                                   2383          70.7 
+##  3 Café/Coffee/Tea                                           1799          49.2 
+##  4 Other                                                     1525           5.05
+##  5 Pizza                                                     1210          66.9 
+##  6 Italian                                                    965          68.3 
+##  7 Mexican                                                    957          70.5 
+##  8 Japanese                                                   872          62.3 
+##  9 Latin (Cuban, Dominican, Puerto Rican, South &amp; …           833          77.7 
+## 10 Bakery                                                     748          67.1 
+## 11 Caribbean                                                  704          78.8 
+## 12 Spanish                                                    633          73.1 
+## 13 Donuts                                                     525          45.0 
+## 14 Chicken                                                    511          70.6 
+## 15 Pizza/Italian                                              476          73.1</code></pre>
+<pre class="r"><code># Keep the most common cuisine categories for the logistic regression
+cuisine_model_df = restaurant_cuisine_status |&gt;
+  filter(
+    cuisine_description %in% c(
+      &quot;American&quot;,
+      &quot;Chinese&quot;,
+      &quot;Café/Coffee/Tea&quot;,
+      &quot;Pizza&quot;,
+      &quot;Italian&quot;,
+      &quot;Mexican&quot;,
+      &quot;Japanese&quot;,
+      &quot;Latin (Cuban, Dominican, Puerto Rican, South &amp; Central American)&quot;
+    )
+  ) |&gt;
+  mutate(
+    cuisine_description = fct_relevel(cuisine_description, &quot;American&quot;)
+  )
+
+# Run logistic regression using American cuisine as the reference
+cuisine_log_model = cuisine_model_df |&gt;
+  glm(
+    rodent_violation ~ cuisine_description,
+    data = _,
+    family = binomial()
+  )
+
+cuisine_log_model |&gt;
+  broom::tidy()</code></pre>
+<pre><code>## # A tibble: 8 × 5
+##   term                                     estimate std.error statistic  p.value
+##   &lt;chr&gt;                                       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+## 1 (Intercept)                                0.563     0.0274    20.5   2.14e-93
+## 2 cuisine_descriptionCafé/Coffee/Tea        -0.595     0.0546   -10.9   1.12e-27
+## 3 cuisine_descriptionChinese                 0.319     0.0527     6.04  1.50e- 9
+## 4 cuisine_descriptionItalian                 0.205     0.0744     2.75  6.00e- 3
+## 5 cuisine_descriptionJapanese               -0.0616    0.0751    -0.820 4.12e- 1
+## 6 cuisine_descriptionLatin (Cuban, Domini…   0.684     0.0876     7.81  5.85e-15
+## 7 cuisine_descriptionMexican                 0.310     0.0760     4.08  4.51e- 5
+## 8 cuisine_descriptionPizza                   0.139     0.0670     2.08  3.76e- 2</code></pre>
+<pre class="r"><code># Calculate odds ratios and 95% confidence intervals
+cuisine_results = cuisine_log_model |&gt;
+  broom::tidy(conf.int = TRUE) |&gt;
+  filter(term != &quot;(Intercept)&quot;) |&gt;
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(conf.low),
+    CI_upper = exp(conf.high),
+    cuisine = str_replace(term, &quot;cuisine_description&quot;, &quot;&quot;)
+  )
+
+# Make table of odds ratios
+cuisine_results |&gt;
+  select(cuisine, OR, CI_lower, CI_upper, p.value) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<colgroup>
+<col width="67%" />
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">cuisine</th>
+<th align="right">OR</th>
+<th align="right">CI_lower</th>
+<th align="right">CI_upper</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Café/Coffee/Tea</td>
+<td align="right">0.552</td>
+<td align="right">0.496</td>
+<td align="right">0.614</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Chinese</td>
+<td align="right">1.375</td>
+<td align="right">1.241</td>
+<td align="right">1.526</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Italian</td>
+<td align="right">1.227</td>
+<td align="right">1.061</td>
+<td align="right">1.421</td>
+<td align="right">0.006</td>
+</tr>
+<tr class="even">
+<td align="left">Japanese</td>
+<td align="right">0.940</td>
+<td align="right">0.812</td>
+<td align="right">1.090</td>
+<td align="right">0.412</td>
+</tr>
+<tr class="odd">
+<td align="left">Latin (Cuban, Dominican, Puerto Rican, South &amp;
+Central American)</td>
+<td align="right">1.982</td>
+<td align="right">1.673</td>
+<td align="right">2.358</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Mexican</td>
+<td align="right">1.364</td>
+<td align="right">1.176</td>
+<td align="right">1.585</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Pizza</td>
+<td align="right">1.149</td>
+<td align="right">1.009</td>
+<td align="right">1.311</td>
+<td align="right">0.038</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code># Make forest plot of odds ratios by cuisine
+cuisine_results =
+  cuisine_results |&gt;
+  mutate(
+    cuisine = fct_reorder(cuisine, OR)
+  )
+
+cuisine_results |&gt;
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = &quot;Odds of rodent violations by cuisine&quot;,
+    x = &quot;Cuisine&quot;,
+    y = &quot;Odds ratio compared with American cuisine&quot;
+  )</code></pre>
+<p><img src="visualizations_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<p>The odds of a rodent violation differed across cuisine types. We
+excluded the “Other” category because it does not represent a specific
+cuisine type. Using American cuisine as the reference, Latin restaurants
+had the highest odds of a rodent violation, with about 1.98 times the
+odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR
+= 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had
+higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent
+violation, with an OR of 0.55. These differences were statistically
+significant because their p-values were below 0.05. Japanese restaurants
+were not significantly different from American restaurants because the
+p-value was above 0.05.</p>
+</div>
 
 
 
