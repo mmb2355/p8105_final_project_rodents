@@ -1,4 +1,4 @@
-name: "Rodent Sightings in New York City (insert year range)"
+name: "Rodent Sightings in New York City"
 output_dir: "."
 navbar:
   title: "Home"

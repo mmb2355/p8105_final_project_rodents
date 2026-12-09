@@ -1,5 +1,5 @@
 ---
-title: "Rodent Sightings in New York City (insert year range)"
+title: "Rodent Sightings in New York City"
 output: 
   html_document:
     theme: simplex
