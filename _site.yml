@@ -5,7 +5,7 @@ navbar:
   right:
     - text: "Visualizations"
       href: visualizations.html
-    - text: "Data Cleaning"
+    - text: "Data"
       href: data.html
     - icon: fa-envelope fa-lg
       href: mailto:<you@youremail.com>
