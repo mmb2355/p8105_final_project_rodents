@@ -1,7 +1,5 @@
 ---
 title: "Rodent Complaint Data"
-author: "Karthika Shankar, Zaid Torres, Meghan Brown, Ananya Lahiri"
-date: "2026-11-20"
 output:
   html_document:
     theme: simplex

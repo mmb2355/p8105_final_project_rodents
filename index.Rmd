@@ -26,14 +26,18 @@ As students who are not native to New York, we have had encounters with rodents.
 
 # Visualizations
 
-To explore our findings, we completed a map of NYC across different years with the concentration of rodent complaints, bar chart of complaints per borough, box Plot of the complaints by month/season, and bar chart of zip codes by number of complaints. All visualizations can be accessed [here](visualizations.html).
+To explore our findings, we explored the following questions:
+
+* Do restaurants in some boroughs have higher odds of rodent violations?
+* Do rodent complaints change by month in 2025?
+* Do some cuisines have higher odds of rodent violations than others?
+
+All visualizations can be accessed [here](visualizations.html).
 
 # Data Source(s)
-https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr/data_preview
+NYDOH Rodent Sightings: https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr/data_preview
 
-Data Cleaning: [data.html](data.html)
-
-NYC Restaurant Inspection Results from the `p8105.datasets` package
+NYDOH Restaurant Inspection Results: https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/data_preview
 
 # Resources
 

@@ -9,9 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Karthika Shankar, Zaid Torres, Meghan Brown, Ananya Lahiri" />
 
-<meta name="date" content="2026-11-20" />
 
 <title>Rodent Complaint Data</title>
 
@@ -327,10 +325,10 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="data.html">data</a>
+  <a href="visualizations.html">visualizations</a>
 </li>
 <li>
-  <a href="visualizations.html">visualizations</a>
+  <a href="data.html">data</a>
 </li>
 <li>
   <a href="mailto:&lt;you@youremail.com&gt;">
@@ -354,9 +352,6 @@ div.tocify {
 
 
 <h1 class="title toc-ignore">Rodent Complaint Data</h1>
-<h4 class="author">Karthika Shankar, Zaid Torres, Meghan Brown, Ananya
-Lahiri</h4>
-<h4 class="date">2026-11-20</h4>
 
 </div>
 
@@ -366,11 +361,11 @@ Lahiri</h4>
 <pre class="r"><code>rodent_df =
   GET(&quot;https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv&quot;) |&gt;
   content(&quot;parsed&quot;)</code></pre>
-<pre><code>## Rows: 246016 Columns: 14
-## ── Column specification ────────────────────────────────────────────────
+<pre><code>## Rows: 246662 Columns: 14
+## ── Column specification ────────────────────────────────────────────────────────
 ## Delimiter: &quot;,&quot;
 ## chr  (4): descriptor, borough, :id, :version
-## dbl  (7): incident_zip, latitude, longitude, :@computed_region_f5dn_...
+## dbl  (7): incident_zip, latitude, longitude, :@computed_region_f5dn_yrer, :@...
 ## dttm (3): created_date, :created_at, :updated_at
 ## 
 ## ℹ Use `spec()` to retrieve the full column specification for this data.
@@ -379,21 +374,21 @@ Lahiri</h4>
 <div id="initial-data-inspection" class="section level1">
 <h1>Initial Data Inspection</h1>
 <pre class="r"><code>str(rodent_df)</code></pre>
-<pre><code>## spc_tbl_ [246,016 × 14] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
-##  $ created_date               : POSIXct[1:246016], format: &quot;2026-11-30 02:01:23&quot; ...
-##  $ descriptor                 : chr [1:246016] &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; &quot;Condition Attracting Rodents&quot; &quot;Rat Sighting&quot; ...
-##  $ incident_zip               : num [1:246016] 10468 10028 11205 10002 11209 ...
-##  $ borough                    : chr [1:246016] &quot;BRONX&quot; &quot;MANHATTAN&quot; &quot;BROOKLYN&quot; &quot;MANHATTAN&quot; ...
-##  $ latitude                   : num [1:246016] 40.9 40.8 40.7 40.7 40.6 ...
-##  $ longitude                  : num [1:246016] -73.9 -73.9 -74 -74 -74 ...
-##  $ :id                        : chr [1:246016] &quot;row-hqrr~y6yu_22zi&quot; &quot;row-iwdq~99dj-gb6z&quot; &quot;row-hzum.vyw2~b59k&quot; &quot;row-fsn6~64k5~58qj&quot; ...
-##  $ :version                   : chr [1:246016] &quot;rv-gv7b~miga.xm9p&quot; &quot;rv-kj47-j64n~dipd&quot; &quot;rv-r7zs~e7q6-erej&quot; &quot;rv-9wzn~unu9~zhsf&quot; ...
-##  $ :created_at                : POSIXct[1:246016], format: &quot;2026-12-01 02:33:14&quot; ...
-##  $ :updated_at                : POSIXct[1:246016], format: &quot;2026-12-01 03:12:07&quot; ...
-##  $ :@computed_region_f5dn_yrer: num [1:246016] 24 23 68 70 10 51 23 61 18 60 ...
-##  $ :@computed_region_yeji_bk3q: num [1:246016] 5 4 2 4 2 3 4 2 4 2 ...
-##  $ :@computed_region_sbqj_enih: num [1:246016] 34 11 55 4 41 58 11 40 18 43 ...
-##  $ :@computed_region_92fq_4b7q: num [1:246016] 29 1 48 32 44 41 1 17 36 15 ...
+<pre><code>## spc_tbl_ [246,662 × 14] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+##  $ created_date               : POSIXct[1:246662], format: &quot;2026-12-08 01:19:36&quot; &quot;2026-12-08 00:49:56&quot; ...
+##  $ descriptor                 : chr [1:246662] &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; &quot;Signs of Rodents&quot; &quot;Rat Sighting&quot; ...
+##  $ incident_zip               : num [1:246662] 10034 11435 10473 10457 10024 ...
+##  $ borough                    : chr [1:246662] &quot;MANHATTAN&quot; &quot;QUEENS&quot; &quot;BRONX&quot; &quot;BRONX&quot; ...
+##  $ latitude                   : num [1:246662] 40.9 40.7 40.8 40.8 40.8 ...
+##  $ longitude                  : num [1:246662] -73.9 -73.8 -73.9 -73.9 -74 ...
+##  $ :id                        : chr [1:246662] &quot;row-umh4.6pym-rdyd&quot; &quot;row-5kr5~9sya-nm92&quot; &quot;row-y9ja.gxpv_fgd8&quot; &quot;row-z7ni_9p39~3ad5&quot; ...
+##  $ :version                   : chr [1:246662] &quot;rv-75k4.z8tt-dajh&quot; &quot;rv-8mm2_2zar_tijb&quot; &quot;rv-76az~4pwh-tdtd&quot; &quot;rv-krqm_vrdc~nupm&quot; ...
+##  $ :created_at                : POSIXct[1:246662], format: &quot;2026-12-09 02:30:48&quot; &quot;2026-12-09 02:30:48&quot; ...
+##  $ :updated_at                : POSIXct[1:246662], format: &quot;2026-12-09 02:32:44&quot; &quot;2026-12-09 02:32:43&quot; ...
+##  $ :@computed_region_f5dn_yrer: num [1:246662] 47 25 58 34 20 70 69 47 59 47 ...
+##  $ :@computed_region_yeji_bk3q: num [1:246662] 4 3 5 5 4 4 2 4 5 4 ...
+##  $ :@computed_region_sbqj_enih: num [1:246662] 22 65 26 25 15 5 52 21 32 21 ...
+##  $ :@computed_region_92fq_4b7q: num [1:246662] 39 24 31 42 19 50 17 23 12 39 ...
 ##  - attr(*, &quot;spec&quot;)=
 ##   .. cols(
 ##   ..   created_date = col_datetime(format = &quot;&quot;),
@@ -411,7 +406,7 @@ Lahiri</h4>
 ##   ..   `:@computed_region_sbqj_enih` = col_double(),
 ##   ..   `:@computed_region_92fq_4b7q` = col_double()
 ##   .. )
-##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x0000029af7ae9c20&gt;</code></pre>
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x00000271740ffe60&gt;</code></pre>
 <pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
@@ -422,7 +417,7 @@ Lahiri</h4>
 </tr>
 <tr class="even">
 <td align="left">Number of rows</td>
-<td align="left">246016</td>
+<td align="left">246662</td>
 </tr>
 <tr class="odd">
 <td align="left">Number of columns</td>
@@ -510,7 +505,7 @@ Lahiri</h4>
 <td align="right">18</td>
 <td align="right">18</td>
 <td align="right">0</td>
-<td align="right">246016</td>
+<td align="right">246662</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
@@ -520,7 +515,7 @@ Lahiri</h4>
 <td align="right">17</td>
 <td align="right">17</td>
 <td align="right">0</td>
-<td align="right">246016</td>
+<td align="right">246662</td>
 <td align="right">0</td>
 </tr>
 </tbody>
@@ -560,8 +555,8 @@ Lahiri</h4>
 <td align="left">incident_zip</td>
 <td align="right">4</td>
 <td align="right">1.00</td>
-<td align="right">10774.54</td>
-<td align="right">548.52</td>
+<td align="right">10774.50</td>
+<td align="right">548.54</td>
 <td align="right">10000.00</td>
 <td align="right">10075.00</td>
 <td align="right">11201.00</td>
@@ -571,7 +566,7 @@ Lahiri</h4>
 </tr>
 <tr class="even">
 <td align="left">latitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">40.74</td>
 <td align="right">0.08</td>
@@ -584,7 +579,7 @@ Lahiri</h4>
 </tr>
 <tr class="odd">
 <td align="left">longitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">-73.93</td>
 <td align="right">0.07</td>
@@ -598,9 +593,9 @@ Lahiri</h4>
 <tr class="even">
 <td align="left">:<span
 class="citation">@computed_region_f5dn_yrer</span></td>
-<td align="right">1611</td>
+<td align="right">1615</td>
 <td align="right">0.99</td>
-<td align="right">35.71</td>
+<td align="right">35.72</td>
 <td align="right">20.98</td>
 <td align="right">1.00</td>
 <td align="right">17.00</td>
@@ -612,7 +607,7 @@ class="citation">@computed_region_f5dn_yrer</span></td>
 <tr class="odd">
 <td align="left">:<span
 class="citation">@computed_region_yeji_bk3q</span></td>
-<td align="right">1612</td>
+<td align="right">1616</td>
 <td align="right">0.99</td>
 <td align="right">3.15</td>
 <td align="right">1.18</td>
@@ -626,9 +621,9 @@ class="citation">@computed_region_yeji_bk3q</span></td>
 <tr class="even">
 <td align="left">:<span
 class="citation">@computed_region_sbqj_enih</span></td>
-<td align="right">1611</td>
+<td align="right">1615</td>
 <td align="right">0.99</td>
-<td align="right">39.77</td>
+<td align="right">39.76</td>
 <td align="right">20.40</td>
 <td align="right">1.00</td>
 <td align="right">22.00</td>
@@ -640,10 +635,10 @@ class="citation">@computed_region_sbqj_enih</span></td>
 <tr class="odd">
 <td align="left">:<span
 class="citation">@computed_region_92fq_4b7q</span></td>
-<td align="right">1611</td>
+<td align="right">1615</td>
 <td align="right">0.99</td>
 <td align="right">28.45</td>
-<td align="right">14.34</td>
+<td align="right">14.35</td>
 <td align="right">1.00</td>
 <td align="right">17.00</td>
 <td align="right">30.00</td>
@@ -681,27 +676,27 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-11-30 02:01:23</td>
-<td align="left">2023-05-24 06:26:20</td>
-<td align="right">245785</td>
+<td align="left">2026-12-08 01:19:36</td>
+<td align="left">2023-05-26 20:12:20</td>
+<td align="right">246431</td>
 </tr>
 <tr class="even">
 <td align="left">:created_at</td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2025-12-26 16:03:11</td>
-<td align="left">2026-12-01 02:33:14</td>
+<td align="left">2026-12-09 02:30:48</td>
 <td align="left">2025-12-26 16:03:11</td>
-<td align="right">331</td>
+<td align="right">339</td>
 </tr>
 <tr class="odd">
 <td align="left">:updated_at</td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2025-12-26 17:17:08</td>
-<td align="left">2026-12-01 03:12:22</td>
-<td align="left">2025-12-26 18:22:53</td>
-<td align="right">2713</td>
+<td align="left">2026-12-09 02:32:44</td>
+<td align="left">2025-12-26 18:23:05</td>
+<td align="right">2717</td>
 </tr>
 </tbody>
 </table>
@@ -732,7 +727,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">Number of rows</td>
-<td align="left">246016</td>
+<td align="left">246662</td>
 </tr>
 <tr class="odd">
 <td align="left">Number of columns</td>
@@ -850,8 +845,8 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="left">incident_zip</td>
 <td align="right">4</td>
 <td align="right">1.00</td>
-<td align="right">10774.54</td>
-<td align="right">548.52</td>
+<td align="right">10774.50</td>
+<td align="right">548.54</td>
 <td align="right">10000.00</td>
 <td align="right">10075.00</td>
 <td align="right">11201.00</td>
@@ -861,7 +856,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">latitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">40.74</td>
 <td align="right">0.08</td>
@@ -874,7 +869,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="odd">
 <td align="left">longitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">-73.93</td>
 <td align="right">0.07</td>
@@ -915,9 +910,9 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-11-30 02:01:23</td>
-<td align="left">2023-05-24 06:26:20</td>
-<td align="right">245785</td>
+<td align="left">2026-12-08 01:19:36</td>
+<td align="left">2023-05-26 20:12:20</td>
+<td align="right">246431</td>
 </tr>
 </tbody>
 </table>
@@ -927,11 +922,11 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
-## 1 BRONX         39929
-## 2 BROOKLYN      90488
-## 3 MANHATTAN     64374
-## 4 QUEENS        42561
-## 5 STATEN ISLAND  8651
+## 1 BRONX         40020
+## 2 BROOKLYN      90727
+## 3 MANHATTAN     64561
+## 4 QUEENS        42673
+## 5 STATEN ISLAND  8668
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
 <pre class="r"><code>rodent_df |&gt;
@@ -940,11 +935,11 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
-## 1 Condition Attracting Rodents  46047
-## 2 Mouse Sighting                17479
-## 3 Rat Sighting                 155465
+## 1 Condition Attracting Rodents  46170
+## 2 Mouse Sighting                17499
+## 3 Rat Sighting                 155908
 ## 4 Rodent Bite - PCS Only           56
-## 5 Signs of Rodents              26969</code></pre>
+## 5 Signs of Rodents              27029</code></pre>
 <pre class="r"><code>rodent_df =
   rodent_df |&gt;
   mutate(
@@ -964,7 +959,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">Number of rows</td>
-<td align="left">246016</td>
+<td align="left">246662</td>
 </tr>
 <tr class="odd">
 <td align="left">Number of columns</td>
@@ -1082,8 +1077,8 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="left">incident_zip</td>
 <td align="right">4</td>
 <td align="right">1.00</td>
-<td align="right">10774.54</td>
-<td align="right">548.52</td>
+<td align="right">10774.50</td>
+<td align="right">548.54</td>
 <td align="right">10000.00</td>
 <td align="right">10075.00</td>
 <td align="right">11201.00</td>
@@ -1093,7 +1088,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">latitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">40.74</td>
 <td align="right">0.08</td>
@@ -1106,7 +1101,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="odd">
 <td align="left">longitude</td>
-<td align="right">1592</td>
+<td align="right">1595</td>
 <td align="right">0.99</td>
 <td align="right">-73.93</td>
 <td align="right">0.07</td>
@@ -1147,18 +1142,18 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-11-30 02:01:23</td>
-<td align="left">2023-05-24 06:26:20</td>
-<td align="right">245785</td>
+<td align="left">2026-12-08 01:19:36</td>
+<td align="left">2023-05-26 20:12:20</td>
+<td align="right">246431</td>
 </tr>
 <tr class="even">
 <td align="left">month</td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:00:00</td>
-<td align="left">2026-11-01 00:00:00</td>
+<td align="left">2026-12-01 00:00:00</td>
 <td align="left">2023-05-01 00:00:00</td>
-<td align="right">83</td>
+<td align="right">84</td>
 </tr>
 </tbody>
 </table>
@@ -1168,11 +1163,11 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
-## 1 Bronx         39929
-## 2 Brooklyn      90488
-## 3 Manhattan     64374
-## 4 Queens        42561
-## 5 Staten Island  8651
+## 1 Bronx         40020
+## 2 Brooklyn      90727
+## 3 Manhattan     64561
+## 4 Queens        42673
+## 5 Staten Island  8668
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
 <pre class="r"><code>rodent_df |&gt;
@@ -1181,11 +1176,11 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
-## 1 Condition Attracting Rodents  46047
-## 2 Mouse Sighting                17479
-## 3 Rat Sighting                 155465
+## 1 Condition Attracting Rodents  46170
+## 2 Mouse Sighting                17499
+## 3 Rat Sighting                 155908
 ## 4 Rodent Bite - PCS Only           56
-## 5 Signs of Rodents              26969</code></pre>
+## 5 Signs of Rodents              27029</code></pre>
 <pre class="r"><code>rodent_df |&gt;
   summarize(
     first_month = min(month),
@@ -1194,7 +1189,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <pre><code>## # A tibble: 1 × 2
 ##   first_month         last_month         
 ##   &lt;dttm&gt;              &lt;dttm&gt;             
-## 1 2020-01-01 00:00:00 2026-11-01 00:00:00</code></pre>
+## 1 2020-01-01 00:00:00 2026-12-01 00:00:00</code></pre>
 </div>
 
 
