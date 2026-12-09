@@ -3,9 +3,9 @@ output_dir: "."
 navbar:
   title: "Home"
   right:
-    - text: "visualizations"
+    - text: "Visualizations"
       href: visualizations.html
-    - text: "data"
+    - text: "Data Cleaning"
       href: data.html
     - icon: fa-envelope fa-lg
       href: mailto:<you@youremail.com>
