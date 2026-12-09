@@ -32,7 +32,7 @@ To explore our findings, we explored the following questions:
 * Do rodent complaints change by month in 2025?
 * Do some cuisines have higher odds of rodent violations than others?
 
-All visualizations can be accessed [here](visualizations.html).
+All visualizations and data analysis can be accessed [here](visualizations.html).
 
 # Data Source(s)
 NYDOH Rodent Sightings: https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr/data_preview
