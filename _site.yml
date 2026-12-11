@@ -3,14 +3,32 @@ output_dir: "."
 navbar:
   title: "Home"
   right:
+    - text: "Report"
+      href: report.html
     - text: "Visualizations"
       href: visualizations.html
     - text: "Data"
       href: data.html
     - icon: fa-envelope fa-lg
-      href: mailto:<you@youremail.com>
+      menu:
+        - text: "Zaid Torres"
+          href: mailto:zt2397@cumc.columbia.edu
+        - text: "Meghan Brown"
+          href: mailto:mmb2355@cumc.columbia.edu
+        - text: "Ananya Lahiri"
+          href: mailto:al4125@cumc.columbia.edu
+        - text: "Karthika Shankar"
+          href: mailto:ks4452@cumc.columbia.edu
     - icon: fa-github fa-lg
-      href: http://github.com/mmb2355/
+      menu:
+        - text: "Zaid Torres"
+          href: https://github.com/Zalinas24
+        - text: "Meghan Brown"
+          href: https://github.com/mmb2355
+        - text: "Ananya Lahiri"
+          href: https://github.com/al4125
+        - text: "Karthika Shankar"
+          href: https://github.com/KarthikaS02
 output: 
   html_document:
     theme: simplex
