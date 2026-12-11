@@ -15,12 +15,17 @@ library(tidyverse)
 library(httr)
 ```
 
+```{r}
+knitr::opts_chunk$set(
+echo = FALSE,
+message = FALSE,
+warning = FALSE)
+```
+
 # Data Import
 
 ```{r data_import}
-rodent_df =
-  GET("https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv") |>
-  content("parsed")
+rodent_df = read_csv("data/rodent_complaints.csv")
 ```
 
 # Initial Data Inspection

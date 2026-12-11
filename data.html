@@ -325,10 +325,10 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="visualizations.html">visualizations</a>
+  <a href="visualizations.html">Visualizations</a>
 </li>
 <li>
-  <a href="data.html">data</a>
+  <a href="data.html">Data</a>
 </li>
 <li>
   <a href="mailto:&lt;you@youremail.com&gt;">
@@ -356,39 +356,22 @@ div.tocify {
 </div>
 
 
+<pre class="r"><code>knitr::opts_chunk$set(
+echo = FALSE,
+message = FALSE,
+warning = FALSE)</code></pre>
 <div id="data-import" class="section level1">
 <h1>Data Import</h1>
-<pre class="r"><code>rodent_df =
-  GET(&quot;https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv&quot;) |&gt;
-  content(&quot;parsed&quot;)</code></pre>
-<pre><code>## Rows: 246662 Columns: 14
-## ── Column specification ────────────────────────────────────────────────────────
-## Delimiter: &quot;,&quot;
-## chr  (4): descriptor, borough, :id, :version
-## dbl  (7): incident_zip, latitude, longitude, :@computed_region_f5dn_yrer, :@...
-## dttm (3): created_date, :created_at, :updated_at
-## 
-## ℹ Use `spec()` to retrieve the full column specification for this data.
-## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
 <div id="initial-data-inspection" class="section level1">
 <h1>Initial Data Inspection</h1>
-<pre class="r"><code>str(rodent_df)</code></pre>
-<pre><code>## spc_tbl_ [246,662 × 14] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
-##  $ created_date               : POSIXct[1:246662], format: &quot;2026-12-08 01:19:36&quot; &quot;2026-12-08 00:49:56&quot; ...
-##  $ descriptor                 : chr [1:246662] &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; &quot;Signs of Rodents&quot; &quot;Rat Sighting&quot; ...
-##  $ incident_zip               : num [1:246662] 10034 11435 10473 10457 10024 ...
-##  $ borough                    : chr [1:246662] &quot;MANHATTAN&quot; &quot;QUEENS&quot; &quot;BRONX&quot; &quot;BRONX&quot; ...
-##  $ latitude                   : num [1:246662] 40.9 40.7 40.8 40.8 40.8 ...
-##  $ longitude                  : num [1:246662] -73.9 -73.8 -73.9 -73.9 -74 ...
-##  $ :id                        : chr [1:246662] &quot;row-umh4.6pym-rdyd&quot; &quot;row-5kr5~9sya-nm92&quot; &quot;row-y9ja.gxpv_fgd8&quot; &quot;row-z7ni_9p39~3ad5&quot; ...
-##  $ :version                   : chr [1:246662] &quot;rv-75k4.z8tt-dajh&quot; &quot;rv-8mm2_2zar_tijb&quot; &quot;rv-76az~4pwh-tdtd&quot; &quot;rv-krqm_vrdc~nupm&quot; ...
-##  $ :created_at                : POSIXct[1:246662], format: &quot;2026-12-09 02:30:48&quot; &quot;2026-12-09 02:30:48&quot; ...
-##  $ :updated_at                : POSIXct[1:246662], format: &quot;2026-12-09 02:32:44&quot; &quot;2026-12-09 02:32:43&quot; ...
-##  $ :@computed_region_f5dn_yrer: num [1:246662] 47 25 58 34 20 70 69 47 59 47 ...
-##  $ :@computed_region_yeji_bk3q: num [1:246662] 4 3 5 5 4 4 2 4 5 4 ...
-##  $ :@computed_region_sbqj_enih: num [1:246662] 22 65 26 25 15 5 52 21 32 21 ...
-##  $ :@computed_region_92fq_4b7q: num [1:246662] 39 24 31 42 19 50 17 23 12 39 ...
+<pre><code>## spc_tbl_ [246,833 × 6] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+##  $ created_date: POSIXct[1:246833], format: &quot;2026-12-10 02:03:45&quot; &quot;2026-12-10 01:31:47&quot; ...
+##  $ descriptor  : chr [1:246833] &quot;Rat Sighting&quot; &quot;Mouse Sighting&quot; &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; ...
+##  $ incident_zip: num [1:246833] 10001 10458 11374 11385 10032 ...
+##  $ borough     : chr [1:246833] &quot;MANHATTAN&quot; &quot;BRONX&quot; &quot;QUEENS&quot; &quot;QUEENS&quot; ...
+##  $ latitude    : num [1:246833] 40.8 40.9 40.7 40.7 40.8 ...
+##  $ longitude   : num [1:246833] -74 -73.9 -73.9 -73.9 -73.9 ...
 ##  - attr(*, &quot;spec&quot;)=
 ##   .. cols(
 ##   ..   created_date = col_datetime(format = &quot;&quot;),
@@ -396,18 +379,9 @@ div.tocify {
 ##   ..   incident_zip = col_double(),
 ##   ..   borough = col_character(),
 ##   ..   latitude = col_double(),
-##   ..   longitude = col_double(),
-##   ..   `:id` = col_character(),
-##   ..   `:version` = col_character(),
-##   ..   `:created_at` = col_datetime(format = &quot;&quot;),
-##   ..   `:updated_at` = col_datetime(format = &quot;&quot;),
-##   ..   `:@computed_region_f5dn_yrer` = col_double(),
-##   ..   `:@computed_region_yeji_bk3q` = col_double(),
-##   ..   `:@computed_region_sbqj_enih` = col_double(),
-##   ..   `:@computed_region_92fq_4b7q` = col_double()
+##   ..   longitude = col_double()
 ##   .. )
-##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x00000271740ffe60&gt;</code></pre>
-<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x000001e5e0cff890&gt;</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -417,317 +391,7 @@ div.tocify {
 </tr>
 <tr class="even">
 <td align="left">Number of rows</td>
-<td align="left">246662</td>
-</tr>
-<tr class="odd">
-<td align="left">Number of columns</td>
-<td align="left">14</td>
-</tr>
-<tr class="even">
-<td align="left">_______________________</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left">Column type frequency:</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left">character</td>
-<td align="left">4</td>
-</tr>
-<tr class="odd">
-<td align="left">numeric</td>
-<td align="left">7</td>
-</tr>
-<tr class="even">
-<td align="left">POSIXct</td>
-<td align="left">3</td>
-</tr>
-<tr class="odd">
-<td align="left">________________________</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left">Group variables</td>
-<td align="left">None</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Variable type: character</strong></p>
-<table>
-<colgroup>
-<col width="19%" />
-<col width="13%" />
-<col width="19%" />
-<col width="5%" />
-<col width="5%" />
-<col width="8%" />
-<col width="12%" />
-<col width="15%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">skim_variable</th>
-<th align="right">n_missing</th>
-<th align="right">complete_rate</th>
-<th align="right">min</th>
-<th align="right">max</th>
-<th align="right">empty</th>
-<th align="right">n_unique</th>
-<th align="right">whitespace</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">descriptor</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">12</td>
-<td align="right">28</td>
-<td align="right">0</td>
-<td align="right">5</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">borough</td>
-<td align="right">2</td>
-<td align="right">1</td>
-<td align="right">5</td>
-<td align="right">13</td>
-<td align="right">0</td>
-<td align="right">6</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">:id</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">18</td>
-<td align="right">18</td>
-<td align="right">0</td>
-<td align="right">246662</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">:version</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">17</td>
-<td align="right">17</td>
-<td align="right">0</td>
-<td align="right">246662</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Variable type: numeric</strong></p>
-<table style="width:100%;">
-<colgroup>
-<col width="23%" />
-<col width="8%" />
-<col width="11%" />
-<col width="7%" />
-<col width="5%" />
-<col width="7%" />
-<col width="7%" />
-<col width="7%" />
-<col width="6%" />
-<col width="7%" />
-<col width="5%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">skim_variable</th>
-<th align="right">n_missing</th>
-<th align="right">complete_rate</th>
-<th align="right">mean</th>
-<th align="right">sd</th>
-<th align="right">p0</th>
-<th align="right">p25</th>
-<th align="right">p50</th>
-<th align="right">p75</th>
-<th align="right">p100</th>
-<th align="left">hist</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">incident_zip</td>
-<td align="right">4</td>
-<td align="right">1.00</td>
-<td align="right">10774.50</td>
-<td align="right">548.54</td>
-<td align="right">10000.00</td>
-<td align="right">10075.00</td>
-<td align="right">11201.00</td>
-<td align="right">11226.0</td>
-<td align="right">12345.00</td>
-<td align="left">▇▁▇▁▁</td>
-</tr>
-<tr class="even">
-<td align="left">latitude</td>
-<td align="right">1595</td>
-<td align="right">0.99</td>
-<td align="right">40.74</td>
-<td align="right">0.08</td>
-<td align="right">40.50</td>
-<td align="right">40.68</td>
-<td align="right">40.73</td>
-<td align="right">40.8</td>
-<td align="right">40.91</td>
-<td align="left">▁▃▇▆▃</td>
-</tr>
-<tr class="odd">
-<td align="left">longitude</td>
-<td align="right">1595</td>
-<td align="right">0.99</td>
-<td align="right">-73.93</td>
-<td align="right">0.07</td>
-<td align="right">-74.25</td>
-<td align="right">-73.97</td>
-<td align="right">-73.94</td>
-<td align="right">-73.9</td>
-<td align="right">-73.70</td>
-<td align="left">▁▁▇▅▁</td>
-</tr>
-<tr class="even">
-<td align="left">:<span
-class="citation">@computed_region_f5dn_yrer</span></td>
-<td align="right">1615</td>
-<td align="right">0.99</td>
-<td align="right">35.72</td>
-<td align="right">20.98</td>
-<td align="right">1.00</td>
-<td align="right">17.00</td>
-<td align="right">36.00</td>
-<td align="right">54.0</td>
-<td align="right">71.00</td>
-<td align="left">▇▇▆▆▇</td>
-</tr>
-<tr class="odd">
-<td align="left">:<span
-class="citation">@computed_region_yeji_bk3q</span></td>
-<td align="right">1616</td>
-<td align="right">0.99</td>
-<td align="right">3.15</td>
-<td align="right">1.18</td>
-<td align="right">1.00</td>
-<td align="right">2.00</td>
-<td align="right">3.00</td>
-<td align="right">4.0</td>
-<td align="right">5.00</td>
-<td align="left">▁▇▃▆▃</td>
-</tr>
-<tr class="even">
-<td align="left">:<span
-class="citation">@computed_region_sbqj_enih</span></td>
-<td align="right">1615</td>
-<td align="right">0.99</td>
-<td align="right">39.76</td>
-<td align="right">20.40</td>
-<td align="right">1.00</td>
-<td align="right">22.00</td>
-<td align="right">41.00</td>
-<td align="right">55.0</td>
-<td align="right">77.00</td>
-<td align="left">▆▇▇▇▆</td>
-</tr>
-<tr class="odd">
-<td align="left">:<span
-class="citation">@computed_region_92fq_4b7q</span></td>
-<td align="right">1615</td>
-<td align="right">0.99</td>
-<td align="right">28.45</td>
-<td align="right">14.35</td>
-<td align="right">1.00</td>
-<td align="right">17.00</td>
-<td align="right">30.00</td>
-<td align="right">39.0</td>
-<td align="right">51.00</td>
-<td align="left">▆▅▆▇▆</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Variable type: POSIXct</strong></p>
-<table>
-<colgroup>
-<col width="13%" />
-<col width="9%" />
-<col width="13%" />
-<col width="18%" />
-<col width="18%" />
-<col width="18%" />
-<col width="8%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">skim_variable</th>
-<th align="right">n_missing</th>
-<th align="right">complete_rate</th>
-<th align="left">min</th>
-<th align="left">max</th>
-<th align="left">median</th>
-<th align="right">n_unique</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">created_date</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-12-08 01:19:36</td>
-<td align="left">2023-05-26 20:12:20</td>
-<td align="right">246431</td>
-</tr>
-<tr class="even">
-<td align="left">:created_at</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="left">2025-12-26 16:03:11</td>
-<td align="left">2026-12-09 02:30:48</td>
-<td align="left">2025-12-26 16:03:11</td>
-<td align="right">339</td>
-</tr>
-<tr class="odd">
-<td align="left">:updated_at</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="left">2025-12-26 17:17:08</td>
-<td align="left">2026-12-09 02:32:44</td>
-<td align="left">2025-12-26 18:23:05</td>
-<td align="right">2717</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div id="data-cleaning" class="section level1">
-<h1>Data Cleaning</h1>
-<pre class="r"><code>rodent_df =
-  rodent_df |&gt;
-  janitor::clean_names() |&gt;
-  select(
-    created_date,
-    descriptor,
-    incident_zip,
-    borough,
-    latitude,
-    longitude
-  )</code></pre>
-</div>
-<div id="checking-variables" class="section level1">
-<h1>Checking Variables</h1>
-<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
-<table>
-<caption>Data summary</caption>
-<tbody>
-<tr class="odd">
-<td align="left">Name</td>
-<td align="left">rodent_df</td>
-</tr>
-<tr class="even">
-<td align="left">Number of rows</td>
-<td align="left">246662</td>
+<td align="left">246833</td>
 </tr>
 <tr class="odd">
 <td align="left">Number of columns</td>
@@ -845,8 +509,8 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="left">incident_zip</td>
 <td align="right">4</td>
 <td align="right">1.00</td>
-<td align="right">10774.50</td>
-<td align="right">548.54</td>
+<td align="right">10774.55</td>
+<td align="right">548.53</td>
 <td align="right">10000.00</td>
 <td align="right">10075.00</td>
 <td align="right">11201.00</td>
@@ -856,7 +520,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">latitude</td>
-<td align="right">1595</td>
+<td align="right">1597</td>
 <td align="right">0.99</td>
 <td align="right">40.74</td>
 <td align="right">0.08</td>
@@ -869,7 +533,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="odd">
 <td align="left">longitude</td>
-<td align="right">1595</td>
+<td align="right">1597</td>
 <td align="right">0.99</td>
 <td align="right">-73.93</td>
 <td align="right">0.07</td>
@@ -910,46 +574,18 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-12-08 01:19:36</td>
-<td align="left">2023-05-26 20:12:20</td>
-<td align="right">246431</td>
+<td align="left">2026-12-10 02:03:45</td>
+<td align="left">2023-05-27 22:10:26</td>
+<td align="right">246601</td>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>rodent_df |&gt;
-  group_by(borough) |&gt;
-  summarize(n = n())</code></pre>
-<pre><code>## # A tibble: 7 × 2
-##   borough           n
-##   &lt;chr&gt;         &lt;int&gt;
-## 1 BRONX         40020
-## 2 BROOKLYN      90727
-## 3 MANHATTAN     64561
-## 4 QUEENS        42673
-## 5 STATEN ISLAND  8668
-## 6 Unspecified      11
-## 7 &lt;NA&gt;              2</code></pre>
-<pre class="r"><code>rodent_df |&gt;
-  group_by(descriptor) |&gt;
-  summarize(n = n())</code></pre>
-<pre><code>## # A tibble: 5 × 2
-##   descriptor                        n
-##   &lt;chr&gt;                         &lt;int&gt;
-## 1 Condition Attracting Rodents  46170
-## 2 Mouse Sighting                17499
-## 3 Rat Sighting                 155908
-## 4 Rodent Bite - PCS Only           56
-## 5 Signs of Rodents              27029</code></pre>
-<pre class="r"><code>rodent_df =
-  rodent_df |&gt;
-  mutate(
-    borough = str_to_title(borough),
-    month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
-  )</code></pre>
 </div>
-<div id="final-data-check" class="section level1">
-<h1>Final data check</h1>
-<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
+<div id="data-cleaning" class="section level1">
+<h1>Data Cleaning</h1>
+</div>
+<div id="checking-variables" class="section level1">
+<h1>Checking Variables</h1>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -959,7 +595,226 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">Number of rows</td>
-<td align="left">246662</td>
+<td align="left">246833</td>
+</tr>
+<tr class="odd">
+<td align="left">Number of columns</td>
+<td align="left">6</td>
+</tr>
+<tr class="even">
+<td align="left">_______________________</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Column type frequency:</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left">character</td>
+<td align="left">2</td>
+</tr>
+<tr class="odd">
+<td align="left">numeric</td>
+<td align="left">3</td>
+</tr>
+<tr class="even">
+<td align="left">POSIXct</td>
+<td align="left">1</td>
+</tr>
+<tr class="odd">
+<td align="left">________________________</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left">Group variables</td>
+<td align="left">None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variable type: character</strong></p>
+<table>
+<colgroup>
+<col width="19%" />
+<col width="13%" />
+<col width="19%" />
+<col width="5%" />
+<col width="5%" />
+<col width="8%" />
+<col width="12%" />
+<col width="15%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">skim_variable</th>
+<th align="right">n_missing</th>
+<th align="right">complete_rate</th>
+<th align="right">min</th>
+<th align="right">max</th>
+<th align="right">empty</th>
+<th align="right">n_unique</th>
+<th align="right">whitespace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">descriptor</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">12</td>
+<td align="right">28</td>
+<td align="right">0</td>
+<td align="right">5</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">borough</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">5</td>
+<td align="right">13</td>
+<td align="right">0</td>
+<td align="right">6</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variable type: numeric</strong></p>
+<table>
+<colgroup>
+<col width="13%" />
+<col width="9%" />
+<col width="13%" />
+<col width="8%" />
+<col width="6%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="7%" />
+<col width="8%" />
+<col width="5%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">skim_variable</th>
+<th align="right">n_missing</th>
+<th align="right">complete_rate</th>
+<th align="right">mean</th>
+<th align="right">sd</th>
+<th align="right">p0</th>
+<th align="right">p25</th>
+<th align="right">p50</th>
+<th align="right">p75</th>
+<th align="right">p100</th>
+<th align="left">hist</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">incident_zip</td>
+<td align="right">4</td>
+<td align="right">1.00</td>
+<td align="right">10774.55</td>
+<td align="right">548.53</td>
+<td align="right">10000.00</td>
+<td align="right">10075.00</td>
+<td align="right">11201.00</td>
+<td align="right">11226.0</td>
+<td align="right">12345.00</td>
+<td align="left">▇▁▇▁▁</td>
+</tr>
+<tr class="even">
+<td align="left">latitude</td>
+<td align="right">1597</td>
+<td align="right">0.99</td>
+<td align="right">40.74</td>
+<td align="right">0.08</td>
+<td align="right">40.50</td>
+<td align="right">40.68</td>
+<td align="right">40.73</td>
+<td align="right">40.8</td>
+<td align="right">40.91</td>
+<td align="left">▁▃▇▆▃</td>
+</tr>
+<tr class="odd">
+<td align="left">longitude</td>
+<td align="right">1597</td>
+<td align="right">0.99</td>
+<td align="right">-73.93</td>
+<td align="right">0.07</td>
+<td align="right">-74.25</td>
+<td align="right">-73.97</td>
+<td align="right">-73.94</td>
+<td align="right">-73.9</td>
+<td align="right">-73.70</td>
+<td align="left">▁▁▇▅▁</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variable type: POSIXct</strong></p>
+<table>
+<colgroup>
+<col width="13%" />
+<col width="9%" />
+<col width="13%" />
+<col width="18%" />
+<col width="18%" />
+<col width="18%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">skim_variable</th>
+<th align="right">n_missing</th>
+<th align="right">complete_rate</th>
+<th align="left">min</th>
+<th align="left">max</th>
+<th align="left">median</th>
+<th align="right">n_unique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">created_date</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="left">2020-01-01 00:06:50</td>
+<td align="left">2026-12-10 02:03:45</td>
+<td align="left">2023-05-27 22:10:26</td>
+<td align="right">246601</td>
+</tr>
+</tbody>
+</table>
+<pre><code>## # A tibble: 7 × 2
+##   borough           n
+##   &lt;chr&gt;         &lt;int&gt;
+## 1 BRONX         40040
+## 2 BROOKLYN      90800
+## 3 MANHATTAN     64601
+## 4 QUEENS        42707
+## 5 STATEN ISLAND  8672
+## 6 Unspecified      11
+## 7 &lt;NA&gt;              2</code></pre>
+<pre><code>## # A tibble: 5 × 2
+##   descriptor                        n
+##   &lt;chr&gt;                         &lt;int&gt;
+## 1 Condition Attracting Rodents  46210
+## 2 Mouse Sighting                17503
+## 3 Rat Sighting                 156020
+## 4 Rodent Bite - PCS Only           56
+## 5 Signs of Rodents              27044</code></pre>
+</div>
+<div id="final-data-check" class="section level1">
+<h1>Final data check</h1>
+<table>
+<caption>Data summary</caption>
+<tbody>
+<tr class="odd">
+<td align="left">Name</td>
+<td align="left">rodent_df</td>
+</tr>
+<tr class="even">
+<td align="left">Number of rows</td>
+<td align="left">246833</td>
 </tr>
 <tr class="odd">
 <td align="left">Number of columns</td>
@@ -1077,8 +932,8 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="left">incident_zip</td>
 <td align="right">4</td>
 <td align="right">1.00</td>
-<td align="right">10774.50</td>
-<td align="right">548.54</td>
+<td align="right">10774.55</td>
+<td align="right">548.53</td>
 <td align="right">10000.00</td>
 <td align="right">10075.00</td>
 <td align="right">11201.00</td>
@@ -1088,7 +943,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="even">
 <td align="left">latitude</td>
-<td align="right">1595</td>
+<td align="right">1597</td>
 <td align="right">0.99</td>
 <td align="right">40.74</td>
 <td align="right">0.08</td>
@@ -1101,7 +956,7 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 <tr class="odd">
 <td align="left">longitude</td>
-<td align="right">1595</td>
+<td align="right">1597</td>
 <td align="right">0.99</td>
 <td align="right">-73.93</td>
 <td align="right">0.07</td>
@@ -1142,9 +997,9 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 <td align="right">0</td>
 <td align="right">1</td>
 <td align="left">2020-01-01 00:06:50</td>
-<td align="left">2026-12-08 01:19:36</td>
-<td align="left">2023-05-26 20:12:20</td>
-<td align="right">246431</td>
+<td align="left">2026-12-10 02:03:45</td>
+<td align="left">2023-05-27 22:10:26</td>
+<td align="right">246601</td>
 </tr>
 <tr class="even">
 <td align="left">month</td>
@@ -1157,35 +1012,24 @@ class="citation">@computed_region_92fq_4b7q</span></td>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>rodent_df |&gt;
-  group_by(borough) |&gt;
-  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
-## 1 Bronx         40020
-## 2 Brooklyn      90727
-## 3 Manhattan     64561
-## 4 Queens        42673
-## 5 Staten Island  8668
+## 1 Bronx         40040
+## 2 Brooklyn      90800
+## 3 Manhattan     64601
+## 4 Queens        42707
+## 5 Staten Island  8672
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
-<pre class="r"><code>rodent_df |&gt;
-  group_by(descriptor) |&gt;
-  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
-## 1 Condition Attracting Rodents  46170
-## 2 Mouse Sighting                17499
-## 3 Rat Sighting                 155908
+## 1 Condition Attracting Rodents  46210
+## 2 Mouse Sighting                17503
+## 3 Rat Sighting                 156020
 ## 4 Rodent Bite - PCS Only           56
-## 5 Signs of Rodents              27029</code></pre>
-<pre class="r"><code>rodent_df |&gt;
-  summarize(
-    first_month = min(month),
-    last_month = max(month)
-  )</code></pre>
+## 5 Signs of Rodents              27044</code></pre>
 <pre><code>## # A tibble: 1 × 2
 ##   first_month         last_month         
 ##   &lt;dttm&gt;              &lt;dttm&gt;             

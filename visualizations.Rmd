@@ -14,7 +14,13 @@ editor_options:
 library(tidyverse)
 library(httr)
 library(p8105.datasets)
+
+knitr::opts_chunk$set(
+echo = FALSE,
+message = FALSE,
+warning = FALSE)
 ```
+
 
 # Question 1: Do restaurants in some boroughs have higher odds of rodent violations?
 
@@ -77,8 +83,7 @@ Using Staten Island as the reference, restaurants in every other borough have hi
 
 ```{r, message = FALSE}
 # Import the rodent complaint data (same as data.Rmd)
-rodent_df = GET("https://data.cityofnewyork.us/api/v3/views/ahx2-5kkr/query.csv") |>
-content("parsed")
+rodent_df = read_csv("data/rodent_complaints.csv")
 
 # Clean rodent complaint data (same as data.Rmd)
 rodent_df = rodent_df |>
