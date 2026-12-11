@@ -421,7 +421,21 @@ In the export, the complaint type column was called “Problem Detail
 (formerly Descriptor),” so we renamed it to <code>descriptor</code>. The
 dates were also saved as text (for example, “2026 Dec 10 02:03:45 AM”),
 so we converted them to date-times.</p>
+<pre class="r"><code># This code was run once in the console to create data/rodent_complaints.csv
+read_csv(&quot;data/rodent_raw.csv&quot;) |&gt;
+  janitor::clean_names() |&gt;
+  select(
+    created_date,
+    descriptor = problem_detail_formerly_descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  ) |&gt;
+  mutate(created_date = lubridate::parse_date_time(created_date, &quot;Ymd IMS p&quot;)) |&gt;
+  write_csv(&quot;data/rodent_complaints.csv&quot;)</code></pre>
 <p>We then imported the smaller file for our analysis.</p>
+<pre class="r"><code>rodent_df = read_csv(&quot;data/rodent_complaints.csv&quot;)</code></pre>
 </div>
 <div id="initial-data-inspection" class="section level1">
 <h1>Initial Data Inspection</h1>
@@ -437,8 +451,9 @@ made</li>
 <li><code>latitude</code> and <code>longitude</code>: the location of
 the complaint</li>
 </ul>
+<pre class="r"><code>str(rodent_df)</code></pre>
 <pre><code>## spc_tbl_ [246,833 × 6] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
-##  $ created_date: POSIXct[1:246833], format: &quot;2026-12-10 02:03:45&quot; ...
+##  $ created_date: POSIXct[1:246833], format: &quot;2026-12-10 02:03:45&quot; &quot;2026-12-10 01:31:47&quot; ...
 ##  $ descriptor  : chr [1:246833] &quot;Rat Sighting&quot; &quot;Mouse Sighting&quot; &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; ...
 ##  $ incident_zip: num [1:246833] 10001 10458 11374 11385 10032 ...
 ##  $ borough     : chr [1:246833] &quot;MANHATTAN&quot; &quot;BRONX&quot; &quot;QUEENS&quot; &quot;QUEENS&quot; ...
@@ -453,7 +468,8 @@ the complaint</li>
 ##   ..   latitude = col_double(),
 ##   ..   longitude = col_double()
 ##   .. )
-##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x000001a4544ef140&gt;</code></pre>
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x000001ec757ffa10&gt;</code></pre>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -661,10 +677,22 @@ of the data, and only 4 are missing a zip code.</p>
 <p>We used <code>clean_names()</code> to make sure all variable names
 were in a consistent format, and kept the 6 variables we needed for our
 analysis.</p>
+<pre class="r"><code>rodent_df =
+  rodent_df |&gt;
+  janitor::clean_names() |&gt;
+  select(
+    created_date,
+    descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  )</code></pre>
 </div>
 <div id="checking-variables" class="section level1">
 <h1>Checking Variables</h1>
 <p>Next, we checked the values of the main categorical variables.</p>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -863,6 +891,9 @@ analysis.</p>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(borough) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
@@ -873,6 +904,9 @@ analysis.</p>
 ## 5 STATEN ISLAND  8672
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(descriptor) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
@@ -891,11 +925,18 @@ about 63% of all complaints.</p>
 case (for example, “BROOKLYN” to “Brooklyn”) so they look better in
 tables and plots. We also created a <code>month</code> variable so we
 could look at complaints over time.</p>
+<pre class="r"><code>rodent_df =
+  rodent_df |&gt;
+  mutate(
+    borough = str_to_title(borough),
+    month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
+  )</code></pre>
 </div>
 <div id="final-data-check" class="section level1">
 <h1>Final data check</h1>
 <p>As a final check, we made sure the changes worked and looked at the
 range of dates in the data.</p>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -1103,6 +1144,9 @@ range of dates in the data.</p>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(borough) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
@@ -1113,6 +1157,9 @@ range of dates in the data.</p>
 ## 5 Staten Island  8672
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(descriptor) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
@@ -1121,6 +1168,11 @@ range of dates in the data.</p>
 ## 3 Rat Sighting                 156020
 ## 4 Rodent Bite - PCS Only           56
 ## 5 Signs of Rodents              27044</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  summarize(
+    first_month = min(month),
+    last_month = max(month)
+  )</code></pre>
 <pre><code>## # A tibble: 1 × 2
 ##   first_month         last_month         
 ##   &lt;dttm&gt;              &lt;dttm&gt;             

@@ -9,6 +9,6 @@
   margin-bottom: 16px;
 }
 
-.code-folding-btn span::after {
-  content: " Code";
+.navbar .dropdown:hover > .dropdown-menu {
+  display: block;
 }
