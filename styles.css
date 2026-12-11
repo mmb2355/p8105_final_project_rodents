@@ -8,3 +8,7 @@
   color:#fcfcfc;
   margin-bottom: 16px;
 }
+
+.code-folding-btn span::after {
+  content: " Code";
+}
