@@ -24,18 +24,344 @@ knitr::opts_chunk$set(
 
 # Motivation
 
+Rats are one of the most well-known parts of life in New York City. As students who are not from New York, we have all had our own encounters with them, and we quickly learned that rats are more than just a nuisance. They can spread disease, contaminate food, and damage property, and they are a sign of larger problems with trash, housing, and sanitation.
+
+Rats also do not affect every neighborhood equally. Past reporting has shown that lower-income neighborhoods and communities of color often deal with more rodent problems than wealthier neighborhoods. At the same time, the city has spent a lot of time and money trying to reduce the rat population, most recently through its "Trash Revolution" and trash containerization rules.
+
+Our goal was to use public data to look at where rodent complaints happen, how they change over time, and whether rodent problems in restaurants differ by borough and type of cuisine.
+
 # Related Work
 
+Several things inspired this project:
+
+* News coverage of New York City's long history with rats, including how the brown rat arrived in the city and why the population has grown ([Popular Science](https://www.popsci.com/new-york-city-rats/), [Business Insider](https://www.businessinsider.com/new-york-city-explosive-increase-rats-over-last-65-years-2023-3)).
+* The city's own reports that 311 rat sightings have gone down since trash containerization rules started ([NYC Department of Sanitation](https://www.nyc.gov/site/dsny/news/25-039/nyc-rats-fleeing-an-incredible-12-straight-months-)). Since these reports are based on the same 311 data we used, we wanted to see the trends for ourselves.
+* Our class lecture on strings and factors, which used the NYC restaurant inspection data from the `p8105.datasets` package. This gave us the idea to look at rodent violations in restaurants alongside the 311 complaints.
+
 # Initial Questions
+
+When we wrote our proposal, we planned to focus only on the 311 rodent complaint data. Our original plan was to make:
+
+* A map of New York City showing where rodent complaints were concentrated across different years
+* A bar chart of complaints by borough
+* A box plot of complaints by month or season
+* A bar chart of the zip codes with the most complaints
+
+As we worked on the project, our questions changed. We added the restaurant inspection data because restaurants are a major source of food waste, and we wanted to see if rodent problems in restaurants followed the same patterns as the complaints. We also decided to use statistical models instead of only describing the data. Our final questions were:
+
+1. Do restaurants in some boroughs have higher odds of rodent violations?
+2. Do rodent complaints change by month in 2025?
+3. Do some cuisines have higher odds of rodent violations than others?
+
+We also kept the map from our original plan. It became an interactive map on our home page that shows rat sightings by zip code from 2020 to 2025.
 
 # Data
 
 ## Data Sources
 
-## Data Cleaning
+We used two datasets:
+
+* **Rodent Complaints:** Every rodent-related complaint made to 311 in New York City, from [NYC Open Data](https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr). Each row is one complaint and includes the date, the type of complaint, the zip code, the borough, and the location.
+* **Restaurant Inspections:** NYC Department of Health restaurant inspection results, from the `rest_inspec` dataset in the `p8105.datasets` package. Each row is one violation found during an inspection and includes the restaurant ID (`camis`), the borough, the cuisine type, and the violation code.
+
+## Rodent Complaint Data
+
+At first, we downloaded the rodent complaint data directly from the NYC Open Data website in our code. This worked, but it was slow because the dataset has almost 250,000 rows, and at one point the download stopped working completely. To fix this, we exported the data as a CSV from the NYC Open Data website on December 11, 2026.
+
+Even though the dataset is titled "2010 to Present," our export only included complaints from January 2020 onward. We also found that the complaint type column had been renamed to "Problem Detail (formerly Descriptor)," and the dates were saved as text. We ran the code below once to fix these problems, keep only the 6 variables we needed, and save a smaller file that could be uploaded to GitHub.
+
+```{r, eval = FALSE}
+# This code was run once in the console to create data/rodent_complaints.csv
+read_csv("data/rodent_raw.csv") |>
+  janitor::clean_names() |>
+  select(
+    created_date,
+    descriptor = problem_detail_formerly_descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  ) |>
+  mutate(created_date = lubridate::parse_date_time(created_date, "Ymd IMS p")) |>
+  write_csv("data/rodent_complaints.csv")
+```
+
+We then imported the cleaned file, changed the borough names to title case, and created a `month` variable.
+
+```{r}
+# Import and clean the rodent complaint data
+rodent_df =
+  read_csv("data/rodent_complaints.csv") |>
+  janitor::clean_names() |>
+  mutate(
+    borough = str_to_title(borough),
+    month = lubridate::floor_date(created_date, unit = "month")
+  )
+```
+
+The final dataset has `r nrow(rodent_df)` complaints. There was very little missing data. About 1,597 complaints were missing a location, which is less than 1% of the data. A small number of complaints had the borough listed as "Unspecified" or missing, so we only kept the five boroughs in our analyses. We also noticed that a few complaints had the zip code 12345, which is not a real New York City zip code.
+
+## Restaurant Inspection Data
+
+For the restaurant data, we focused on violation code **08A**, which is the code for evidence of rats or mice. Since one restaurant can have many inspections and violations, we made one row per restaurant and created a variable showing whether the restaurant had **ever** received a rodent violation (1 = yes, 0 = no). We also removed restaurants that did not have one of the five boroughs listed.
+
+```{r}
+# Load and clean restaurant inspection data
+data("rest_inspec")
+
+restaurant_inspection = rest_inspec |>
+  rename(borough = boro) |>
+  mutate(borough = str_to_title(borough)) |>
+  filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")) |>
+  mutate(borough = fct_relevel(borough, "Staten Island"))
+
+# Make a row for each restaurant and check if it had a rodent violation (08A)
+restaurant_rodent_status = restaurant_inspection |>
+  group_by(camis, borough) |>
+  summarize(rodent_violation = as.numeric(sum(violation_code == "08A", na.rm = TRUE) > 0))
+```
 
 # Exploratory Analysis
 
+## Rodent Complaints Over Time
+
+We first looked at how many rat sightings were reported each year. We focused on full years, so we did not include 2026.
+
+```{r}
+# Count rat sightings in the 5 boroughs for each year
+rats_by_year = rodent_df |>
+  filter(
+    descriptor == "Rat Sighting",
+    lubridate::year(created_date) %in% 2020:2025,
+    borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")
+  ) |>
+  group_by(year = lubridate::year(created_date)) |>
+  summarize(n_sightings = n())
+
+rats_by_year |>
+  rename(Year = year, `Rat sightings` = n_sightings) |>
+  knitr::kable(format.args = list(big.mark = ","))
+
+rats_by_year |>
+  ggplot(aes(x = year, y = n_sightings)) +
+  geom_point() +
+  geom_line() +
+  labs(
+    title = "Rat sightings reported to 311 by year",
+    x = "Year",
+    y = "Number of rat sightings"
+  )
+```
+
+Rat sightings went up from 2020 to 2022, stayed about the same in 2023 and 2024, and then dropped in 2025. There were 26,498 rat sightings in 2022 and 19,896 in 2025, which is a drop of about 25%. The low number in 2020 could be related to the COVID-19 pandemic, when fewer people were out on the streets to see and report rats. The drop in 2025 matches the timing of the city's trash containerization rules, but we cannot say from this data alone that the rules caused the drop.
+
+## Rodent Complaints by Month in 2025
+
+Next, we looked at how all rodent complaints changed by month in 2025, the most recent full year in our data.
+
+```{r, fig.width = 10, fig.asp = .6, out.width = "100%"}
+# Only keep data from 2025 and the 5 boroughs
+rodent_complaints_2025 = rodent_df |>
+  filter(lubridate::year(created_date) == 2025) |>
+  filter(borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"))
+
+# Count number of rodent complaints in each borough, per month
+monthly_complaints = rodent_complaints_2025 |>
+  group_by(borough, month) |>
+  summarize(n_complaints = n())
+
+# Make line plot of rodent complaints by month per borough
+monthly_complaints |>
+  mutate(month = lubridate::month(month, label = TRUE)) |>
+  ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) +
+  geom_point() +
+  geom_line() +
+  labs(
+    title = "Rodent complaints by month in 2025",
+    x = "Month",
+    y = "Number of complaints",
+    color = "Borough"
+  )
+```
+
+All five boroughs followed the same seasonal pattern. Complaints went up in the spring, peaked in the summer, and dropped in the fall and winter. Brooklyn had the most complaints in every month except January, when Manhattan had slightly more. Brooklyn peaked at 1,254 complaints in July, Manhattan at 997 in June, Queens at 686 in June, the Bronx at 620 in August, and Staten Island at 169 in June.
+
+## Restaurant Rodent Violations by Borough
+
+```{r}
+# Find the percent of restaurants with a rodent violation in each borough
+borough_percent = restaurant_rodent_status |>
+  group_by(borough) |>
+  summarize(percent_rodent = mean(rodent_violation) * 100)
+
+# Make bar chart of percent of restaurants with a rodent violation by borough
+borough_percent |>
+  mutate(borough = fct_reorder(borough, percent_rodent)) |>
+  ggplot(aes(x = borough, y = percent_rodent)) +
+  geom_col() +
+  labs(
+    title = "Percent of restaurants with a rodent violation by borough",
+    x = "Borough",
+    y = "Percent of restaurants"
+  )
+```
+
+More than half of the restaurants in every borough had at least one rodent violation. The Bronx had the highest percentage (about 69%) and Staten Island had the lowest (about 56%).
+
+## Restaurant Rodent Violations by Cuisine
+
+```{r}
+# Create a binary variable for rodent violation
+restaurant_cuisine = rest_inspec |>
+  mutate(
+    rodent_violation = case_when(
+      violation_code == "08A" ~ 1,
+      TRUE ~ 0
+    )
+  )
+
+# Make one row for each restaurant and cuisine
+restaurant_cuisine_status = restaurant_cuisine |>
+  group_by(camis, cuisine_description) |>
+  summarize(
+    rodent_violation = max(rodent_violation)
+  ) |>
+  ungroup()
+
+# Find the number and percent of restaurants with a rodent violation for each cuisine
+cuisine_summary = restaurant_cuisine_status |>
+  group_by(cuisine_description) |>
+  summarize(
+    n_restaurants = n(),
+    percent_rodent = mean(rodent_violation) * 100
+  ) |>
+  arrange(desc(n_restaurants))
+
+cuisine_summary |>
+  head(15) |>
+  knitr::kable(digits = 1)
+```
+
+We looked at the 15 most common cuisine types. Some cuisines had much higher percentages of rodent violations than others. We decided to only include the most common cuisines in our model, so each group would have enough restaurants. We excluded the "Other" category because it does not represent a specific cuisine type.
+
 # Additional Analysis
 
+To test whether the differences we saw were statistically significant, we used logistic regression. The outcome was whether a restaurant ever had a rodent violation (yes or no).
+
+## Rodent Violations by Borough
+
+We used Staten Island as the reference group because it had the lowest percentage of restaurants with a rodent violation.
+
+```{r}
+# Run logistic regression model of rodent violations by borough
+borough_log_model = restaurant_rodent_status |>
+  glm(rodent_violation ~ borough, data = _, family = binomial())
+
+borough_OR = borough_log_model |>
+  broom::tidy() |>
+  mutate(OR = exp(estimate)) |>
+  filter(term != "(Intercept)") |>
+  mutate(term = str_replace(term, "borough", ""))
+
+# Make table of odds ratios, using Staten Island as the reference
+borough_OR |>
+  select(Borough = term, OR, p.value) |>
+  knitr::kable(digits = 3)
+```
+
+Restaurants in every other borough had higher odds of a rodent violation than restaurants in Staten Island. Restaurants in the Bronx had 1.75 times the odds of a rodent violation compared to Staten Island, followed by Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR = 1.18). All of these differences were statistically significant at the 5% level.
+
+## Rodent Violations by Cuisine
+
+We used American cuisine as the reference group because it is the most common cuisine type.
+
+```{r}
+# Keep the most common cuisine categories for the logistic regression
+cuisine_model_df = restaurant_cuisine_status |>
+  filter(
+    cuisine_description %in% c(
+      "American",
+      "Chinese",
+      "Café/Coffee/Tea",
+      "Pizza",
+      "Italian",
+      "Mexican",
+      "Japanese",
+      "Latin (Cuban, Dominican, Puerto Rican, South & Central American)"
+    )
+  ) |>
+  mutate(
+    cuisine_description = fct_relevel(cuisine_description, "American")
+  )
+
+# Run logistic regression using American cuisine as the reference
+cuisine_log_model = cuisine_model_df |>
+  glm(
+    rodent_violation ~ cuisine_description,
+    data = _,
+    family = binomial()
+  )
+
+# Calculate odds ratios and 95% confidence intervals
+cuisine_results = cuisine_log_model |>
+  broom::tidy(conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(conf.low),
+    CI_upper = exp(conf.high),
+    cuisine = str_replace(term, "cuisine_description", "")
+  )
+
+# Make table of odds ratios
+cuisine_results |>
+  select(cuisine, OR, CI_lower, CI_upper, p.value) |>
+  knitr::kable(digits = 3)
+```
+
+```{r, fig.width = 10, fig.asp = .6, out.width = "100%"}
+# Make forest plot of odds ratios by cuisine
+cuisine_results |>
+  mutate(
+    # shorten the long Latin label so it fits on the plot
+    cuisine = case_when(
+      str_detect(cuisine, "Latin") ~ "Latin",
+      TRUE ~ cuisine
+    ),
+    cuisine = fct_reorder(cuisine, OR)
+  ) |>
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = "Odds of rodent violations by cuisine",
+    x = "Cuisine",
+    y = "Odds ratio compared with American cuisine"
+  )
+```
+
+Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had significantly higher odds. Café/Coffee/Tea restaurants had significantly lower odds (OR = 0.55). Japanese restaurants were not significantly different from American restaurants.
+
 # Discussion
+
+## Main Findings
+
+* **Rat sightings dropped in 2025.** After going up from 2020 to 2022, rat sightings reported to 311 fell by about 25% between 2022 and 2025. This matches what the city has reported since it started requiring trash to be put in sealed containers.
+* **Rodent complaints follow a clear seasonal pattern.** In every borough, complaints were highest in the summer and lowest in the winter. This makes sense because rats are more active in warmer months, and people are also outside more often to see them.
+* **Brooklyn had the most complaints, but the Bronx had the highest odds of restaurant rodent violations.** This shows that the number of complaints and the rate of rodent problems are not the same thing. Brooklyn has the largest population, so it may have more complaints partly because more people live there to report them.
+* **Rodent violations differed by cuisine.** Latin, Chinese, Mexican, Italian, and Pizza restaurants had higher odds of rodent violations than American restaurants, while cafés had lower odds. One possible reason is that cafés usually handle less raw food and food waste than full-service restaurants.
+
+Some of these results were what we expected, like the summer peak and the higher odds in the Bronx, which is consistent with past reporting on rodent problems in lower-income neighborhoods. We were surprised by how large the differences between cuisines were, and by how big the drop in rat sightings was in 2025.
+
+## Limitations
+
+* **Complaints are not the same as the number of rats.** The 311 data only shows when someone reports a rat. Some neighborhoods may report more or less often than others, so the complaint data may not show where rats actually are.
+* **The two datasets cover different time periods.** The rodent complaints are from 2020 to 2026, but the restaurant inspection data in `p8105.datasets` is older, so we could not directly compare the two.
+* **Restaurants with more inspections had more chances to get a rodent violation.** We only looked at whether a restaurant ever had a rodent violation, so restaurants that were inspected more often may be more likely to have one.
+* **Our models only included one variable at a time.** Borough and cuisine are related to each other (for example, some cuisines are more common in certain boroughs), so some of the differences we found could be explained by other factors we did not include, like restaurant size or neighborhood income.
+* **Our data only went back to 2020,** so we could not look at long-term trends before then.
+
+## Future Directions
+
+In the future, it would be helpful to combine the complaint data with neighborhood information like population, income, and housing, so we could look at rates instead of counts and better understand which communities are most affected. It would also be interesting to compare rat sightings in areas with and without trash containerization to see if the rules are working.

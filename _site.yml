@@ -5,7 +5,7 @@ navbar:
   right:
     - text: "Visualizations"
       href: visualizations.html
-    - text: "Data"
+    - text: "Data Analysis"
       href: data.html
     - text: "Report"
       href: report.html
