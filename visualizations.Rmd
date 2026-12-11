@@ -243,8 +243,31 @@ forest_plot = cuisine_results |>
     y = "Odds ratio compared with American cuisine"
   )
 
+# Make forest plot of odds ratios by cuisine
+cuisine_results =
+  cuisine_results |>
+  mutate(
+    # shorten the long Latin label so it fits on the plot
+    cuisine = case_when(
+      str_detect(cuisine, "Latin") ~ "Latin",
+      TRUE ~ cuisine
+    ),
+    cuisine = fct_reorder(cuisine, OR)
+  )
+
+forest_plot = cuisine_results |>
+  ggplot(aes(x = cuisine, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = "Odds of rodent violations by cuisine",
+    x = "Cuisine",
+    y = "Odds ratio compared with American cuisine"
+  )
+
 # Make the forest plot interactive
 ggplotly(forest_plot)
 ```
 
-The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because
+The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because it does not represent a specific cuisine type. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
