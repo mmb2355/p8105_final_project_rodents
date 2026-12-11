@@ -365,3 +365,9 @@ Some of these results were what we expected, like the summer peak and the higher
 ## Future Directions
 
 In the future, it would be helpful to combine the complaint data with neighborhood information like population, income, and housing, so we could look at rates instead of counts and better understand which communities are most affected. It would also be interesting to compare rat sightings in areas with and without trash containerization to see if the rules are working.
+
+## Original Report
+
+<iframe src="Rodent_Sightings_Report.pdf" title="Rodent Sightings in New York City full report" width="100%" height="800px"></iframe>
+
+[Download the full report (PDF)](Rodent_Sightings_Report.pdf){download="Rodent_Sightings_Report.pdf"}
