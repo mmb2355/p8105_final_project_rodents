@@ -333,7 +333,7 @@ div.tocify {
   <a href="visualizations.html">Visualizations</a>
 </li>
 <li>
-  <a href="data.html">Data</a>
+  <a href="data.html">Data Analysis</a>
 </li>
 <li>
   <a href="report.html">Report</a>
@@ -505,29 +505,8 @@ complaint type column had been renamed to “Problem Detail (formerly
 Descriptor),” and the dates were saved as text. We ran the code below
 once to fix these problems, keep only the 6 variables we needed, and
 save a smaller file that could be uploaded to GitHub.</p>
-<pre class="r"><code># This code was run once in the console to create data/rodent_complaints.csv
-read_csv(&quot;data/rodent_raw.csv&quot;) |&gt;
-  janitor::clean_names() |&gt;
-  select(
-    created_date,
-    descriptor = problem_detail_formerly_descriptor,
-    incident_zip,
-    borough,
-    latitude,
-    longitude
-  ) |&gt;
-  mutate(created_date = lubridate::parse_date_time(created_date, &quot;Ymd IMS p&quot;)) |&gt;
-  write_csv(&quot;data/rodent_complaints.csv&quot;)</code></pre>
 <p>We then imported the cleaned file, changed the borough names to title
 case, and created a <code>month</code> variable.</p>
-<pre class="r"><code># Import and clean the rodent complaint data
-rodent_df =
-  read_csv(&quot;data/rodent_complaints.csv&quot;) |&gt;
-  janitor::clean_names() |&gt;
-  mutate(
-    borough = str_to_title(borough),
-    month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
-  )</code></pre>
 <p>The final dataset has 246833 complaints. There was very little
 missing data. About 1,597 complaints were missing a location, which is
 less than 1% of the data. A small number of complaints had the borough
@@ -544,19 +523,6 @@ one row per restaurant and created a variable showing whether the
 restaurant had <strong>ever</strong> received a rodent violation (1 =
 yes, 0 = no). We also removed restaurants that did not have one of the
 five boroughs listed.</p>
-<pre class="r"><code># Load and clean restaurant inspection data
-data(&quot;rest_inspec&quot;)
-
-restaurant_inspection = rest_inspec |&gt;
-  rename(borough = boro) |&gt;
-  mutate(borough = str_to_title(borough)) |&gt;
-  filter(borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;)) |&gt;
-  mutate(borough = fct_relevel(borough, &quot;Staten Island&quot;))
-
-# Make a row for each restaurant and check if it had a rodent violation (08A)
-restaurant_rodent_status = restaurant_inspection |&gt;
-  group_by(camis, borough) |&gt;
-  summarize(rodent_violation = as.numeric(sum(violation_code == &quot;08A&quot;, na.rm = TRUE) &gt; 0))</code></pre>
 </div>
 </div>
 <div id="exploratory-analysis" class="section level1">
@@ -565,19 +531,6 @@ restaurant_rodent_status = restaurant_inspection |&gt;
 <h2>Rodent Complaints Over Time</h2>
 <p>We first looked at how many rat sightings were reported each year. We
 focused on full years, so we did not include 2026.</p>
-<pre class="r"><code># Count rat sightings in the 5 boroughs for each year
-rats_by_year = rodent_df |&gt;
-  filter(
-    descriptor == &quot;Rat Sighting&quot;,
-    lubridate::year(created_date) %in% 2020:2025,
-    borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;)
-  ) |&gt;
-  group_by(year = lubridate::year(created_date)) |&gt;
-  summarize(n_sightings = n())
-
-rats_by_year |&gt;
-  rename(Year = year, `Rat sightings` = n_sightings) |&gt;
-  knitr::kable(format.args = list(big.mark = &quot;,&quot;))</code></pre>
 <table>
 <thead>
 <tr class="header">
@@ -612,15 +565,6 @@ rats_by_year |&gt;
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>rats_by_year |&gt;
-  ggplot(aes(x = year, y = n_sightings)) +
-  geom_point() +
-  geom_line() +
-  labs(
-    title = &quot;Rat sightings reported to 311 by year&quot;,
-    x = &quot;Year&quot;,
-    y = &quot;Number of rat sightings&quot;
-  )</code></pre>
 <p><img src="Report_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
 <p>Rat sightings went up from 2020 to 2022, stayed about the same in
 2023 and 2024, and then dropped in 2025. There were 26,498 rat sightings
@@ -634,28 +578,6 @@ from this data alone that the rules caused the drop.</p>
 <h2>Rodent Complaints by Month in 2025</h2>
 <p>Next, we looked at how all rodent complaints changed by month in
 2025, the most recent full year in our data.</p>
-<pre class="r"><code># Only keep data from 2025 and the 5 boroughs
-rodent_complaints_2025 = rodent_df |&gt;
-  filter(lubridate::year(created_date) == 2025) |&gt;
-  filter(borough %in% c(&quot;Bronx&quot;, &quot;Brooklyn&quot;, &quot;Manhattan&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;))
-
-# Count number of rodent complaints in each borough, per month
-monthly_complaints = rodent_complaints_2025 |&gt;
-  group_by(borough, month) |&gt;
-  summarize(n_complaints = n())
-
-# Make line plot of rodent complaints by month per borough
-monthly_complaints |&gt;
-  mutate(month = lubridate::month(month, label = TRUE)) |&gt;
-  ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) +
-  geom_point() +
-  geom_line() +
-  labs(
-    title = &quot;Rodent complaints by month in 2025&quot;,
-    x = &quot;Month&quot;,
-    y = &quot;Number of complaints&quot;,
-    color = &quot;Borough&quot;
-  )</code></pre>
 <p><img src="Report_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
 <p>All five boroughs followed the same seasonal pattern. Complaints went
 up in the spring, peaked in the summer, and dropped in the fall and
@@ -667,21 +589,6 @@ in August, and Staten Island at 169 in June.</p>
 <div id="restaurant-rodent-violations-by-borough"
 class="section level2">
 <h2>Restaurant Rodent Violations by Borough</h2>
-<pre class="r"><code># Find the percent of restaurants with a rodent violation in each borough
-borough_percent = restaurant_rodent_status |&gt;
-  group_by(borough) |&gt;
-  summarize(percent_rodent = mean(rodent_violation) * 100)
-
-# Make bar chart of percent of restaurants with a rodent violation by borough
-borough_percent |&gt;
-  mutate(borough = fct_reorder(borough, percent_rodent)) |&gt;
-  ggplot(aes(x = borough, y = percent_rodent)) +
-  geom_col() +
-  labs(
-    title = &quot;Percent of restaurants with a rodent violation by borough&quot;,
-    x = &quot;Borough&quot;,
-    y = &quot;Percent of restaurants&quot;
-  )</code></pre>
 <p><img src="Report_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
 <p>More than half of the restaurants in every borough had at least one
 rodent violation. The Bronx had the highest percentage (about 69%) and
@@ -690,35 +597,6 @@ Staten Island had the lowest (about 56%).</p>
 <div id="restaurant-rodent-violations-by-cuisine"
 class="section level2">
 <h2>Restaurant Rodent Violations by Cuisine</h2>
-<pre class="r"><code># Create a binary variable for rodent violation
-restaurant_cuisine = rest_inspec |&gt;
-  mutate(
-    rodent_violation = case_when(
-      violation_code == &quot;08A&quot; ~ 1,
-      TRUE ~ 0
-    )
-  )
-
-# Make one row for each restaurant and cuisine
-restaurant_cuisine_status = restaurant_cuisine |&gt;
-  group_by(camis, cuisine_description) |&gt;
-  summarize(
-    rodent_violation = max(rodent_violation)
-  ) |&gt;
-  ungroup()
-
-# Find the number and percent of restaurants with a rodent violation for each cuisine
-cuisine_summary = restaurant_cuisine_status |&gt;
-  group_by(cuisine_description) |&gt;
-  summarize(
-    n_restaurants = n(),
-    percent_rodent = mean(rodent_violation) * 100
-  ) |&gt;
-  arrange(desc(n_restaurants))
-
-cuisine_summary |&gt;
-  head(15) |&gt;
-  knitr::kable(digits = 1)</code></pre>
 <table>
 <colgroup>
 <col width="69%" />
@@ -827,20 +705,6 @@ restaurant ever had a rodent violation (yes or no).</p>
 <h2>Rodent Violations by Borough</h2>
 <p>We used Staten Island as the reference group because it had the
 lowest percentage of restaurants with a rodent violation.</p>
-<pre class="r"><code># Run logistic regression model of rodent violations by borough
-borough_log_model = restaurant_rodent_status |&gt;
-  glm(rodent_violation ~ borough, data = _, family = binomial())
-
-borough_OR = borough_log_model |&gt;
-  broom::tidy() |&gt;
-  mutate(OR = exp(estimate)) |&gt;
-  filter(term != &quot;(Intercept)&quot;) |&gt;
-  mutate(term = str_replace(term, &quot;borough&quot;, &quot;&quot;))
-
-# Make table of odds ratios, using Staten Island as the reference
-borough_OR |&gt;
-  select(Borough = term, OR, p.value) |&gt;
-  knitr::kable(digits = 3)</code></pre>
 <table>
 <thead>
 <tr class="header">
@@ -883,47 +747,6 @@ followed by Brooklyn (OR = 1.25), Manhattan (OR = 1.19), and Queens (OR
 <h2>Rodent Violations by Cuisine</h2>
 <p>We used American cuisine as the reference group because it is the
 most common cuisine type.</p>
-<pre class="r"><code># Keep the most common cuisine categories for the logistic regression
-cuisine_model_df = restaurant_cuisine_status |&gt;
-  filter(
-    cuisine_description %in% c(
-      &quot;American&quot;,
-      &quot;Chinese&quot;,
-      &quot;Café/Coffee/Tea&quot;,
-      &quot;Pizza&quot;,
-      &quot;Italian&quot;,
-      &quot;Mexican&quot;,
-      &quot;Japanese&quot;,
-      &quot;Latin (Cuban, Dominican, Puerto Rican, South &amp; Central American)&quot;
-    )
-  ) |&gt;
-  mutate(
-    cuisine_description = fct_relevel(cuisine_description, &quot;American&quot;)
-  )
-
-# Run logistic regression using American cuisine as the reference
-cuisine_log_model = cuisine_model_df |&gt;
-  glm(
-    rodent_violation ~ cuisine_description,
-    data = _,
-    family = binomial()
-  )
-
-# Calculate odds ratios and 95% confidence intervals
-cuisine_results = cuisine_log_model |&gt;
-  broom::tidy(conf.int = TRUE) |&gt;
-  filter(term != &quot;(Intercept)&quot;) |&gt;
-  mutate(
-    OR = exp(estimate),
-    CI_lower = exp(conf.low),
-    CI_upper = exp(conf.high),
-    cuisine = str_replace(term, &quot;cuisine_description&quot;, &quot;&quot;)
-  )
-
-# Make table of odds ratios
-cuisine_results |&gt;
-  select(cuisine, OR, CI_lower, CI_upper, p.value) |&gt;
-  knitr::kable(digits = 3)</code></pre>
 <table>
 <colgroup>
 <col width="67%" />
@@ -994,25 +817,6 @@ Central American)</td>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code># Make forest plot of odds ratios by cuisine
-cuisine_results |&gt;
-  mutate(
-    # shorten the long Latin label so it fits on the plot
-    cuisine = case_when(
-      str_detect(cuisine, &quot;Latin&quot;) ~ &quot;Latin&quot;,
-      TRUE ~ cuisine
-    ),
-    cuisine = fct_reorder(cuisine, OR)
-  ) |&gt;
-  ggplot(aes(x = cuisine, y = OR)) +
-  geom_point() +
-  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
-  coord_flip() +
-  labs(
-    title = &quot;Odds of rodent violations by cuisine&quot;,
-    x = &quot;Cuisine&quot;,
-    y = &quot;Odds ratio compared with American cuisine&quot;
-  )</code></pre>
 <p><img src="Report_files/figure-html/unnamed-chunk-10-1.png" alt="" width="100%" /></p>
 <p>Latin restaurants had the highest odds of a rodent violation, with
 about 1.98 times the odds compared to American restaurants. Chinese (OR
