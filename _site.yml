@@ -5,7 +5,7 @@ navbar:
   right:
     - text: "Visualizations"
       href: visualizations.html
-    - text: "Data Analysis"
+    - text: "Data Cleaning"
       href: data.html
     - text: "Report"
       href: Report.html
@@ -21,10 +21,12 @@ navbar:
           href: mailto:ks4452@cumc.columbia.edu
     - icon: fa-github fa-lg
       menu:
-        - text: "Zaid Torres"
-          href: https://github.com/Zalinas24
+        - text: "Rodents Github"
+          href: https://github.com/mmb2355/p8105_final_project_rodents
         - text: "Meghan Brown"
           href: https://github.com/mmb2355
+        - text: "Zaid Torres"
+          href: https://github.com/Zalinas24
         - text: "Ananya Lahiri"
           href: https://github.com/al4125
         - text: "Karthika Shankar"
