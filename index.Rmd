@@ -31,34 +31,39 @@ Since the late 1700s, the New York City rodents have roomed around its five boro
 
 Rodents are able to survive in NYC through abundant food and resources from dense populations, street trash, and restaurant waste. This finding is more prevalent in areas where infrastructure and waste are not properly maintained by the city. Since the 1960s, rat infestation has increased exponentially, where neighborhoods with marginalized communities experience the largest amounts of rodent sightings, compared to White, affluent neighborhoods.
 
-The map below shows every rat sighting reported in 2025. Hover over a dot to see the total number of sightings in that zip code.
+## Decades of Eradication and Containment Efforts
+
+For centuries, municipal officials and private property owners have waged a largely reactive war against the city's rodent population using anticoagulant poisons, snap traps, and glue boards. While these methods temporarily reduce local numbers, surviving rats breed rapidly, and widespread poison use poses secondary toxicity risks to pets and urban birds of prey [[1]](https://nycbirdalliance.org/our-work/conservation/urban-raptors/rodenticides) [[2]](https://nwf.org/Magazines/National-Wildlife/2026/Summer/Animals/Rodenticide). In recent decades, the city shifted toward Integrated Pest Management (IPM), including a $32 million initiative in 2017 [[3]](https://www.cbsnews.com/newyork/news/nyc-rat-reduction-plan)—that combined burrow mapping, structural sealing, and targeted treatments such as pumping dry ice or carbon monoxide exhaust directly into underground tree-pit burrows [[4]](https://www.nyc.gov/office-of-the-mayor/news/195-18/mayor-de-blasio-targets-rats-extermination-10-nycha-developments) [[5]](https://www.amny.com/nyc-transit/nyc-street-teams-war-on-rats-carbon-monoxide). Alongside grassroots efforts like volunteer terrier-hunting groups and managed feral cat colonies [[6]](https://www.fox5ny.com/news/meet-the-rat-hunters-dogs-join-the-fight-against-nycs-rodent-problem) [[7]](https://www.nbcnewyork.com/news/local/stray-cats-answer-nyc-rat-problem-mayors-alliance-for-nyc-animals/1302139/), New York's most transformative strategy has been its "Trash Revolution." Launched under Mayor Eric Adams in 2022, followed by the appointment of the city's first "Rat Czar" in 2023 [[8]](https://www.nyc.gov/mayors-office/news/2023/04/mayor-adams-anoints-kathleen-corradi-nyc-s-first-ever-rat-czar), and expanded under Mayor Zohran Mamdani in 2026, the initiative moved trash set-out times later into the evening and mandated rigid, lidded bins alongside stationary on-street "Empire Bins" [[9]](https://www.npr.org/2022/10/20/1130150756/new-york-rats-trash-rule-mayor-eric-adams) [[10]](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-). By removing mountains of black plastic garbage bags from sidewalks, containerization zones have steadily cut off the rodents' primary food supply and driven 311 rat sightings down [[11]](https://www.nyc.gov/site/dsny/news/25-039/nyc-rats-fleeing-an-incredible-12-straight-months-).
+
+The map below shows every rat sighting reported from 2020 to 2025. Use the slider or press play to move through the years, and hover over a dot to see the total number of sightings in that zip code for that year.
 
 ```{r}
 # Import the rodent complaint data (same as data.Rmd)
 rodent_df = read_csv("data/rodent_complaints.csv") |>
   mutate(borough = str_to_title(borough))
 
-# Keep 2025 rat sightings in the 5 boroughs that have a location
-rats_2025 = rodent_df |>
+# Keep 2020 to 2025 rat sightings in the 5 boroughs that have a location
+rats_all = rodent_df |>
   filter(
     descriptor == "Rat Sighting",
-    lubridate::year(created_date) == 2025,
+    lubridate::year(created_date) %in% 2020:2025,
     borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")
   ) |>
-  drop_na(incident_zip, latitude, longitude)
+  drop_na(incident_zip, latitude, longitude) |>
+  mutate(year = lubridate::year(created_date))
 
-# Count rat sightings in each zip code
-zip_counts = rats_2025 |>
-  group_by(incident_zip) |>
+# Count rat sightings in each zip code for each year
+zip_counts = rats_all |>
+  group_by(year, incident_zip) |>
   summarize(zip_sightings = n())
 
-# Add the zip code count to each sighting and make the interactive map
-rats_2025 |>
-  left_join(zip_counts, by = "incident_zip") |>
-  mutate(text_label = str_c("Zip code: ", incident_zip, "\nBorough: ", borough, "\nRat sightings in this zip code: ", zip_sightings)) |>
+# Add the zip code count to each sighting and make the interactive map with a year slider
+rats_all |>
+  left_join(zip_counts, by = c("year", "incident_zip")) |>
+  mutate(text_label = str_c("Year: ", year, "\nZip code: ", incident_zip, "\nBorough: ", borough, "\nRat sightings in this zip code: ", zip_sightings)) |>
   plot_ly(
     lat = ~latitude, lon = ~longitude, type = "scattermapbox", mode = "markers",
-    color = ~zip_sightings, text = ~text_label, alpha = 0.5
+    color = ~zip_sightings, text = ~text_label, alpha = 0.5, frame = ~year
   ) |>
   layout(
     mapbox = list(
@@ -66,10 +71,11 @@ rats_2025 |>
       zoom = 9,
       center = list(lat = 40.7, lon = -73.95)
     )
-  )
+  ) |>
+  animation_opts(redraw = TRUE)
 ```
 
-## Motivation for Our Project
+# Motivation for Our Project
 
 As students who are not native to New York, we have had encounters with rodents. These encounters pose significant health concerns to the residents on the city. Additionally, the city has uppened its efforts to decrease the rodent populations. However, we want to explore if there are any disparities among boroughs and zipcode areas in mitigating rodent prevalence. 
 
@@ -81,17 +87,27 @@ To explore our findings, we addressed the following questions:
 * Do rodent complaints change by month in 2025?
 * Do some cuisines have higher odds of rodent violations than others?
 
-All visualizations and data analysis can be accessed [here](visualizations.html).
+All visualizations and data analysis can be accessed [Visualizations and Data Analysis page](visualizations.html).
 
-# Data Source(s)
+# References 
+
+## Data Source(s)
 NYDOH Rodent Sightings: https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr/data_preview
 
 NYDOH Restaurant Inspection Results: https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/data_preview
 
-# Resources
+## Resources
 
 History: [https://www.popsci.com/new-york-city-rats/](https://www.popsci.com/new-york-city-rats/)
 
 Issue: [https://www.businessinsider.com/new-york-city-explosive-increase-rats-over-last-65-years-2023-3](https://www.businessinsider.com/new-york-city-explosive-increase-rats-over-last-65-years-2023-3)
 
 Github: [https://github.com/mmb2355/p8105_final_project_rodents](https://github.com/mmb2355/p8105_final_project_rodents)
+
+## Eradication and Containment Efforts
+
+1. https://nycbirdalliance.org/our-work/conservation/urban-raptors/rodenticides
+2. https://nwf.org/Magazines/National-Wildlife/2026/Summer/Animals/Rodenticide
+3. https://www.cbsnews.com/newyork/news/nyc-rat-reduction-plan
+4. https://www.nyc.gov/office-of-the-mayor/news/195-18/mayor-de-blasio-targets-rats-extermination-10-nycha-developments
+5.

@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -222,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -349,6 +353,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Rodent Complaint Data</h1>
@@ -356,15 +368,52 @@ div.tocify {
 </div>
 
 
-<pre class="r"><code>knitr::opts_chunk$set(
-echo = FALSE,
-message = FALSE,
-warning = FALSE)</code></pre>
 <div id="data-import" class="section level1">
 <h1>Data Import</h1>
+<p>We used the Rodent Complaints dataset from NYC Open Data, which
+includes every rodent-related complaint made to 311 in New York City. We
+exported the data as a CSV from the <a
+href="https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr">NYC
+Open Data website</a> on December 11, 2026. Even though the dataset is
+titled “2010 to Present,” the export only included complaints from
+January 2020 onward.</p>
+<p>The raw file was too large to upload to GitHub, so we ran the code
+below once to keep only the variables we needed and save a smaller file.
+In the export, the complaint type column was called “Problem Detail
+(formerly Descriptor),” so we renamed it to <code>descriptor</code>. The
+dates were also saved as text (for example, “2026 Dec 10 02:03:45 AM”),
+so we converted them to date-times.</p>
+<pre class="r"><code># This code was run once in the console to create data/rodent_complaints.csv
+read_csv(&quot;data/rodent_raw.csv&quot;) |&gt;
+  janitor::clean_names() |&gt;
+  select(
+    created_date,
+    descriptor = problem_detail_formerly_descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  ) |&gt;
+  mutate(created_date = lubridate::parse_date_time(created_date, &quot;Ymd IMS p&quot;)) |&gt;
+  write_csv(&quot;data/rodent_complaints.csv&quot;)</code></pre>
+<p>We then imported the smaller file for our analysis.</p>
+<pre class="r"><code>rodent_df = read_csv(&quot;data/rodent_complaints.csv&quot;)</code></pre>
 </div>
 <div id="initial-data-inspection" class="section level1">
 <h1>Initial Data Inspection</h1>
+<p>The dataset has 246,833 complaints and 6 variables:</p>
+<ul>
+<li><code>created_date</code>: the date and time the complaint was
+made</li>
+<li><code>descriptor</code>: the type of complaint (for example, rat
+sighting or mouse sighting)</li>
+<li><code>incident_zip</code>: the zip code where the complaint was
+made</li>
+<li><code>borough</code>: the borough where the complaint was made</li>
+<li><code>latitude</code> and <code>longitude</code>: the location of
+the complaint</li>
+</ul>
+<pre class="r"><code>str(rodent_df)</code></pre>
 <pre><code>## spc_tbl_ [246,833 × 6] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
 ##  $ created_date: POSIXct[1:246833], format: &quot;2026-12-10 02:03:45&quot; &quot;2026-12-10 01:31:47&quot; ...
 ##  $ descriptor  : chr [1:246833] &quot;Rat Sighting&quot; &quot;Mouse Sighting&quot; &quot;Rat Sighting&quot; &quot;Rat Sighting&quot; ...
@@ -381,7 +430,8 @@ warning = FALSE)</code></pre>
 ##   ..   latitude = col_double(),
 ##   ..   longitude = col_double()
 ##   .. )
-##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x000001e5e0cff890&gt;</code></pre>
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x0000019238dfe6e0&gt;</code></pre>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -580,12 +630,31 @@ warning = FALSE)</code></pre>
 </tr>
 </tbody>
 </table>
+<p>Most variables have very little missing data. About 1,597 complaints
+are missing a location (latitude and longitude), which is less than 1%
+of the data, and only 4 are missing a zip code.</p>
 </div>
 <div id="data-cleaning" class="section level1">
 <h1>Data Cleaning</h1>
+<p>We used <code>clean_names()</code> to make sure all variable names
+were in a consistent format, and kept the 6 variables we needed for our
+analysis.</p>
+<pre class="r"><code>rodent_df =
+  rodent_df |&gt;
+  janitor::clean_names() |&gt;
+  select(
+    created_date,
+    descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  )</code></pre>
 </div>
 <div id="checking-variables" class="section level1">
 <h1>Checking Variables</h1>
+<p>Next, we checked the values of the main categorical variables.</p>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -784,6 +853,9 @@ warning = FALSE)</code></pre>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(borough) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
@@ -794,6 +866,9 @@ warning = FALSE)</code></pre>
 ## 5 STATEN ISLAND  8672
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(descriptor) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
@@ -802,9 +877,28 @@ warning = FALSE)</code></pre>
 ## 3 Rat Sighting                 156020
 ## 4 Rodent Bite - PCS Only           56
 ## 5 Signs of Rodents              27044</code></pre>
+<p>Brooklyn has the most complaints, followed by Manhattan, Queens, the
+Bronx, and Staten Island. A small number of complaints have the borough
+listed as “Unspecified” (11) or missing (2), so we removed them in our
+analyses by keeping only the five boroughs. There are five types of
+complaints, and rat sightings are by far the most common, making up
+about 63% of all complaints.</p>
+<p>We then changed the borough names from all capital letters to title
+case (for example, “BROOKLYN” to “Brooklyn”) so they look better in
+tables and plots. We also created a <code>month</code> variable so we
+could look at complaints over time.</p>
+<pre class="r"><code>rodent_df =
+  rodent_df |&gt;
+  mutate(
+    borough = str_to_title(borough),
+    month = lubridate::floor_date(created_date, unit = &quot;month&quot;)
+  )</code></pre>
 </div>
 <div id="final-data-check" class="section level1">
 <h1>Final data check</h1>
+<p>As a final check, we made sure the changes worked and looked at the
+range of dates in the data.</p>
+<pre class="r"><code>skimr::skim(rodent_df)</code></pre>
 <table>
 <caption>Data summary</caption>
 <tbody>
@@ -1012,6 +1106,9 @@ warning = FALSE)</code></pre>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(borough) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 7 × 2
 ##   borough           n
 ##   &lt;chr&gt;         &lt;int&gt;
@@ -1022,6 +1119,9 @@ warning = FALSE)</code></pre>
 ## 5 Staten Island  8672
 ## 6 Unspecified      11
 ## 7 &lt;NA&gt;              2</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  group_by(descriptor) |&gt;
+  summarize(n = n())</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   descriptor                        n
 ##   &lt;chr&gt;                         &lt;int&gt;
@@ -1030,10 +1130,19 @@ warning = FALSE)</code></pre>
 ## 3 Rat Sighting                 156020
 ## 4 Rodent Bite - PCS Only           56
 ## 5 Signs of Rodents              27044</code></pre>
+<pre class="r"><code>rodent_df |&gt;
+  summarize(
+    first_month = min(month),
+    last_month = max(month)
+  )</code></pre>
 <pre><code>## # A tibble: 1 × 2
 ##   first_month         last_month         
 ##   &lt;dttm&gt;              &lt;dttm&gt;             
 ## 1 2020-01-01 00:00:00 2026-12-01 00:00:00</code></pre>
+<p>The final dataset includes complaints from January 2020 to December
+2026. Since 2026 was not complete when we downloaded the data, our
+analysis of complaints over time focuses on 2025, the most recent full
+year.</p>
 </div>
 
 
@@ -1071,6 +1180,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

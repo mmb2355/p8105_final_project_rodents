@@ -1,0 +1,41 @@
+---
+title: "Report"
+author: "Zaid Torres (zt2397), Meghan Brown (mmb2355), Ananya Lahiri (al4125), Karthika Shankar (ks4452)"
+output:
+  html_document:
+    theme: simplex
+    css: styles.css
+    toc: true
+    toc_float: true
+    code_folding: hide
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(p8105.datasets)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Motivation
+
+# Related Work
+
+# Initial Questions
+
+# Data
+
+## Data Sources
+
+## Data Cleaning
+
+# Exploratory Analysis
+
+# Additional Analysis
+
+# Discussion

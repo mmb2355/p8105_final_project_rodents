@@ -6,23 +6,42 @@ output:
     css: styles.css
     toc: true
     toc_float: true
+    code_folding: hide
 editor_options: 
   chunk_output_type: console
 ---
 
 ```{r setup, include = FALSE}
 library(tidyverse)
-library(httr)
-```
 
-```{r}
 knitr::opts_chunk$set(
-echo = FALSE,
 message = FALSE,
 warning = FALSE)
 ```
 
 # Data Import
+
+We used the Rodent Complaints dataset from NYC Open Data, which includes every rodent-related complaint made to 311 in New York City. We exported the data as a CSV from the [NYC Open Data website](https://data.cityofnewyork.us/Social-Services/Rodent-Complaints-2010-to-Present/ahx2-5kkr) on December 11, 2026. Even though the dataset is titled "2010 to Present," the export only included complaints from January 2020 onward.
+
+The raw file was too large to upload to GitHub, so we ran the code below once to keep only the variables we needed and save a smaller file. In the export, the complaint type column was called "Problem Detail (formerly Descriptor)," so we renamed it to `descriptor`. The dates were also saved as text (for example, "2026 Dec 10 02:03:45 AM"), so we converted them to date-times.
+
+```{r, eval = FALSE}
+# This code was run once in the console to create data/rodent_complaints.csv
+read_csv("data/rodent_raw.csv") |>
+  janitor::clean_names() |>
+  select(
+    created_date,
+    descriptor = problem_detail_formerly_descriptor,
+    incident_zip,
+    borough,
+    latitude,
+    longitude
+  ) |>
+  mutate(created_date = lubridate::parse_date_time(created_date, "Ymd IMS p")) |>
+  write_csv("data/rodent_complaints.csv")
+```
+
+We then imported the smaller file for our analysis.
 
 ```{r data_import}
 rodent_df = read_csv("data/rodent_complaints.csv")
@@ -30,13 +49,25 @@ rodent_df = read_csv("data/rodent_complaints.csv")
 
 # Initial Data Inspection
 
+The dataset has 246,833 complaints and 6 variables:
+
+* `created_date`: the date and time the complaint was made
+* `descriptor`: the type of complaint (for example, rat sighting or mouse sighting)
+* `incident_zip`: the zip code where the complaint was made
+* `borough`: the borough where the complaint was made
+* `latitude` and `longitude`: the location of the complaint
+
 ```{r data_inspection}
 str(rodent_df)
 
 skimr::skim(rodent_df)
 ```
 
+Most variables have very little missing data. About 1,597 complaints are missing a location (latitude and longitude), which is less than 1% of the data, and only 4 are missing a zip code.
+
 # Data Cleaning
+
+We used `clean_names()` to make sure all variable names were in a consistent format, and kept the 6 variables we needed for our analysis.
 
 ```{r}
 rodent_df =
@@ -54,6 +85,8 @@ rodent_df =
 
 # Checking Variables
 
+Next, we checked the values of the main categorical variables.
+
 ```{r}
 skimr::skim(rodent_df)
 
@@ -66,6 +99,10 @@ rodent_df |>
   summarize(n = n())
 ```
 
+Brooklyn has the most complaints, followed by Manhattan, Queens, the Bronx, and Staten Island. A small number of complaints have the borough listed as "Unspecified" (11) or missing (2), so we removed them in our analyses by keeping only the five boroughs. There are five types of complaints, and rat sightings are by far the most common, making up about 63% of all complaints.
+
+We then changed the borough names from all capital letters to title case (for example, "BROOKLYN" to "Brooklyn") so they look better in tables and plots. We also created a `month` variable so we could look at complaints over time.
+
 ```{r}
 rodent_df =
   rodent_df |>
@@ -76,6 +113,8 @@ rodent_df =
 ```
 
 # Final data check
+
+As a final check, we made sure the changes worked and looked at the range of dates in the data.
 
 ```{r}
 skimr::skim(rodent_df)
@@ -94,3 +133,5 @@ rodent_df |>
     last_month = max(month)
   )
 ```
+
+The final dataset includes complaints from January 2020 to December 2026. Since 2026 was not complete when we downloaded the data, our analysis of complaints over time focuses on 2025, the most recent full year.

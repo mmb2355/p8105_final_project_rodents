@@ -224,6 +224,11 @@ cuisine_results |>
 cuisine_results =
   cuisine_results |>
   mutate(
+    # shorten the long Latin label so it fits on the plot
+    cuisine = case_when(
+      str_detect(cuisine, "Latin") ~ "Latin",
+      TRUE ~ cuisine
+    ),
     cuisine = fct_reorder(cuisine, OR)
   )
 
