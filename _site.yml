@@ -8,7 +8,7 @@ navbar:
     - text: "Data Analysis"
       href: data.html
     - text: "Report"
-      href: report.html
+      href: Report.html
     - icon: fa-envelope fa-lg
       menu:
         - text: "Zaid Torres"
