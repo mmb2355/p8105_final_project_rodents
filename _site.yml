@@ -3,12 +3,12 @@ output_dir: "."
 navbar:
   title: "Home"
   right:
-    - text: "Report"
-      href: report.html
     - text: "Visualizations"
       href: visualizations.html
     - text: "Data"
       href: data.html
+    - text: "Report"
+      href: report.html
     - icon: fa-envelope fa-lg
       menu:
         - text: "Zaid Torres"
