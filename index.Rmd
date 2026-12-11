@@ -10,6 +10,17 @@ editor_options:
   chunk_output_type: console
 ---
 
+```{r setup, include = FALSE}
+library(tidyverse)
+library(plotly)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
 <img src = "rat_image.jpeg" style = "width:100%">
 
 # History of Rodent Sightings
@@ -19,6 +30,44 @@ Since the late 1700s, the New York City rodents have roomed around its five boro
 ## Why are Rodent Sightings an Issue?
 
 Rodents are able to survive in NYC through abundant food and resources from dense populations, street trash, and restaurant waste. This finding is more prevalent in areas where infrastructure and waste are not properly maintained by the city. Since the 1960s, rat infestation has increased exponentially, where neighborhoods with marginalized communities experience the largest amounts of rodent sightings, compared to White, affluent neighborhoods.
+
+The map below shows every rat sighting reported in 2025. Hover over a dot to see the total number of sightings in that zip code.
+
+```{r}
+# Import the rodent complaint data (same as data.Rmd)
+rodent_df = read_csv("data/rodent_complaints.csv") |>
+  mutate(borough = str_to_title(borough))
+
+# Keep 2025 rat sightings in the 5 boroughs that have a location
+rats_2025 = rodent_df |>
+  filter(
+    descriptor == "Rat Sighting",
+    lubridate::year(created_date) == 2025,
+    borough %in% c("Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island")
+  ) |>
+  drop_na(incident_zip, latitude, longitude)
+
+# Count rat sightings in each zip code
+zip_counts = rats_2025 |>
+  group_by(incident_zip) |>
+  summarize(zip_sightings = n())
+
+# Add the zip code count to each sighting and make the interactive map
+rats_2025 |>
+  left_join(zip_counts, by = "incident_zip") |>
+  mutate(text_label = str_c("Zip code: ", incident_zip, "\nBorough: ", borough, "\nRat sightings in this zip code: ", zip_sightings)) |>
+  plot_ly(
+    lat = ~latitude, lon = ~longitude, type = "scattermapbox", mode = "markers",
+    color = ~zip_sightings, text = ~text_label, alpha = 0.5
+  ) |>
+  layout(
+    mapbox = list(
+      style = "open-street-map",
+      zoom = 9,
+      center = list(lat = 40.7, lon = -73.95)
+    )
+  )
+```
 
 ## Motivation for Our Project
 

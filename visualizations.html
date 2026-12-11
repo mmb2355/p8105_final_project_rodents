@@ -35,6 +35,14 @@
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
@@ -361,7 +369,8 @@ id="question-1-do-restaurants-in-some-boroughs-have-higher-odds-of-rodent-violat
 class="section level1">
 <h1>Question 1: Do restaurants in some boroughs have higher odds of
 rodent violations?</h1>
-<p><img src="visualizations_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-6dbf58adef472de57a96" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-6dbf58adef472de57a96">{"x":{"data":[{"orientation":"v","width":[0.89999999999999991,0.90000000000000036,0.90000000000000036,0.90000000000000036,0.90000000000000013],"base":[0,0,0,0,0],"x":[1,5,4,3,2],"y":[56.508264462809919,69.440993788819867,61.906180193596427,60.801802647638716,60.556009811937862],"text":["borough: Staten Island<br />percent_rodent: 56.50826","borough: Bronx<br />percent_rodent: 69.44099","borough: Brooklyn<br />percent_rodent: 61.90618","borough: Manhattan<br />percent_rodent: 60.80180","borough: Queens<br />percent_rodent: 60.55601"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(89,89,89,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":37.260273972602747},"plot_bgcolor":"rgba(235,235,235,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724},"title":{"text":"Percent of restaurants with a rodent violation by borough","font":{"color":"rgba(0,0,0,1)","family":"","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,5.5999999999999996],"tickmode":"array","ticktext":["Staten Island","Queens","Manhattan","Brooklyn","Bronx"],"tickvals":[1,2,3,4,5],"categoryorder":"array","categoryarray":["Staten Island","Queens","Manhattan","Brooklyn","Bronx"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Borough","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-3.4720496894409933,72.91304347826086],"tickmode":"array","ticktext":["0","20","40","60"],"tickvals":[0,20,40,60],"categoryorder":"array","categoryarray":["0","20","40","60"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Percent of restaurants","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"","size":11.68949771689498}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"290c04fa9":{"x":{},"y":{},"type":"bar"}},"cur_data":"290c04fa9","visdat":{"290c04fa9":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <p>The plot shows Staten Island has the lowest percentage of restaurants
 with a rodent violation at approximately 56%, and the Bronx has the
 highest with approximately 69%. Brooklyn has the second highest (~ 62%),
@@ -410,7 +419,8 @@ significant.</p>
 <div id="question-2-do-rodent-complaints-change-by-month-in-2025"
 class="section level1">
 <h1>Question 2: Do rodent complaints change by month in 2025?</h1>
-<p><img src="visualizations_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-47d0b2a717a1e84d1024" style="width:100%;height:576px;"></div>
+<script type="application/json" data-for="htmlwidget-47d0b2a717a1e84d1024">{"x":{"data":[{"x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[351,365,458,423,512,591,613,620,412,291,257,212],"text":["month: Jan<br />n_complaints:  351<br />borough: Bronx<br />borough: Bronx","month: Feb<br />n_complaints:  365<br />borough: Bronx<br />borough: Bronx","month: Mar<br />n_complaints:  458<br />borough: Bronx<br />borough: Bronx","month: Apr<br />n_complaints:  423<br />borough: Bronx<br />borough: Bronx","month: May<br />n_complaints:  512<br />borough: Bronx<br />borough: Bronx","month: Jun<br />n_complaints:  591<br />borough: Bronx<br />borough: Bronx","month: Jul<br />n_complaints:  613<br />borough: Bronx<br />borough: Bronx","month: Aug<br />n_complaints:  620<br />borough: Bronx<br />borough: Bronx","month: Sep<br />n_complaints:  412<br />borough: Bronx<br />borough: Bronx","month: Oct<br />n_complaints:  291<br />borough: Bronx<br />borough: Bronx","month: Nov<br />n_complaints:  257<br />borough: Bronx<br />borough: Bronx","month: Dec<br />n_complaints:  212<br />borough: Bronx<br />borough: Bronx"],"type":"scatter","mode":"markers+lines","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"hoveron":"points","name":"Bronx","legendgroup":"Bronx","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)","dash":"solid"},"frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[706,691,1003,1069,1248,1251,1254,1121,1058,765,474,405],"text":["month: Jan<br />n_complaints:  706<br />borough: Brooklyn<br />borough: Brooklyn","month: Feb<br />n_complaints:  691<br />borough: Brooklyn<br />borough: Brooklyn","month: Mar<br />n_complaints: 1003<br />borough: Brooklyn<br />borough: Brooklyn","month: Apr<br />n_complaints: 1069<br />borough: Brooklyn<br />borough: Brooklyn","month: May<br />n_complaints: 1248<br />borough: Brooklyn<br />borough: Brooklyn","month: Jun<br />n_complaints: 1251<br />borough: Brooklyn<br />borough: Brooklyn","month: Jul<br />n_complaints: 1254<br />borough: Brooklyn<br />borough: Brooklyn","month: Aug<br />n_complaints: 1121<br />borough: Brooklyn<br />borough: Brooklyn","month: Sep<br />n_complaints: 1058<br />borough: Brooklyn<br />borough: Brooklyn","month: Oct<br />n_complaints:  765<br />borough: Brooklyn<br />borough: Brooklyn","month: Nov<br />n_complaints:  474<br />borough: Brooklyn<br />borough: Brooklyn","month: Dec<br />n_complaints:  405<br />borough: Brooklyn<br />borough: Brooklyn"],"type":"scatter","mode":"markers+lines","marker":{"autocolorscale":false,"color":"rgba(163,165,0,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(163,165,0,1)"}},"hoveron":"points","name":"Brooklyn","legendgroup":"Brooklyn","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","line":{"width":1.8897637795275593,"color":"rgba(163,165,0,1)","dash":"solid"},"frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[748,626,832,805,884,997,967,884,747,492,357,292],"text":["month: Jan<br />n_complaints:  748<br />borough: Manhattan<br />borough: Manhattan","month: Feb<br />n_complaints:  626<br />borough: Manhattan<br />borough: Manhattan","month: Mar<br />n_complaints:  832<br />borough: Manhattan<br />borough: Manhattan","month: Apr<br />n_complaints:  805<br />borough: Manhattan<br />borough: Manhattan","month: May<br />n_complaints:  884<br />borough: Manhattan<br />borough: Manhattan","month: Jun<br />n_complaints:  997<br />borough: Manhattan<br />borough: Manhattan","month: Jul<br />n_complaints:  967<br />borough: Manhattan<br />borough: Manhattan","month: Aug<br />n_complaints:  884<br />borough: Manhattan<br />borough: Manhattan","month: Sep<br />n_complaints:  747<br />borough: Manhattan<br />borough: Manhattan","month: Oct<br />n_complaints:  492<br />borough: Manhattan<br />borough: Manhattan","month: Nov<br />n_complaints:  357<br />borough: Manhattan<br />borough: Manhattan","month: Dec<br />n_complaints:  292<br />borough: Manhattan<br />borough: Manhattan"],"type":"scatter","mode":"markers+lines","marker":{"autocolorscale":false,"color":"rgba(0,191,125,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,191,125,1)"}},"hoveron":"points","name":"Manhattan","legendgroup":"Manhattan","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","line":{"width":1.8897637795275593,"color":"rgba(0,191,125,1)","dash":"solid"},"frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[315,340,520,510,561,686,643,637,470,307,225,187],"text":["month: Jan<br />n_complaints:  315<br />borough: Queens<br />borough: Queens","month: Feb<br />n_complaints:  340<br />borough: Queens<br />borough: Queens","month: Mar<br />n_complaints:  520<br />borough: Queens<br />borough: Queens","month: Apr<br />n_complaints:  510<br />borough: Queens<br />borough: Queens","month: May<br />n_complaints:  561<br />borough: Queens<br />borough: Queens","month: Jun<br />n_complaints:  686<br />borough: Queens<br />borough: Queens","month: Jul<br />n_complaints:  643<br />borough: Queens<br />borough: Queens","month: Aug<br />n_complaints:  637<br />borough: Queens<br />borough: Queens","month: Sep<br />n_complaints:  470<br />borough: Queens<br />borough: Queens","month: Oct<br />n_complaints:  307<br />borough: Queens<br />borough: Queens","month: Nov<br />n_complaints:  225<br />borough: Queens<br />borough: Queens","month: Dec<br />n_complaints:  187<br />borough: Queens<br />borough: Queens"],"type":"scatter","mode":"markers+lines","marker":{"autocolorscale":false,"color":"rgba(0,176,246,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,176,246,1)"}},"hoveron":"points","name":"Queens","legendgroup":"Queens","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","line":{"width":1.8897637795275593,"color":"rgba(0,176,246,1)","dash":"solid"},"frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[60,55,83,96,127,169,158,126,98,80,41,37],"text":["month: Jan<br />n_complaints:   60<br />borough: Staten Island<br />borough: Staten Island","month: Feb<br />n_complaints:   55<br />borough: Staten Island<br />borough: Staten Island","month: Mar<br />n_complaints:   83<br />borough: Staten Island<br />borough: Staten Island","month: Apr<br />n_complaints:   96<br />borough: Staten Island<br />borough: Staten Island","month: May<br />n_complaints:  127<br />borough: Staten Island<br />borough: Staten Island","month: Jun<br />n_complaints:  169<br />borough: Staten Island<br />borough: Staten Island","month: Jul<br />n_complaints:  158<br />borough: Staten Island<br />borough: Staten Island","month: Aug<br />n_complaints:  126<br />borough: Staten Island<br />borough: Staten Island","month: Sep<br />n_complaints:   98<br />borough: Staten Island<br />borough: Staten Island","month: Oct<br />n_complaints:   80<br />borough: Staten Island<br />borough: Staten Island","month: Nov<br />n_complaints:   41<br />borough: Staten Island<br />borough: Staten Island","month: Dec<br />n_complaints:   37<br />borough: Staten Island<br />borough: Staten Island"],"type":"scatter","mode":"markers+lines","marker":{"autocolorscale":false,"color":"rgba(231,107,243,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(231,107,243,1)"}},"hoveron":"points","name":"Staten Island","legendgroup":"Staten Island","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","line":{"width":1.8897637795275593,"color":"rgba(231,107,243,1)","dash":"solid"},"frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(235,235,235,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724},"title":{"text":"Rodent complaints by month in 2025","font":{"color":"rgba(0,0,0,1)","family":"","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,12.6],"tickmode":"array","ticktext":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"tickvals":[1,2,3,4.0000000000000009,5,6,7.0000000000000009,8,9,10,11,12],"categoryorder":"array","categoryarray":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Month","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-23.850000000000001,1314.8499999999999],"tickmode":"array","ticktext":["0","250","500","750","1000","1250"],"tickvals":[0,250.00000000000003,500,750,1000.0000000000001,1250],"categoryorder":"array","categoryarray":["0","250","500","750","1000","1250"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Number of complaints","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"","size":11.68949771689498},"title":{"text":"Borough","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"29050df2afb":{"x":{},"y":{},"colour":{},"type":"scatter"},"29068c26787":{"x":{},"y":{},"colour":{}}},"cur_data":"29050df2afb","visdat":{"29050df2afb":["function (y) ","x"],"29068c26787":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <table>
 <thead>
 <tr class="header">
@@ -538,35 +548,175 @@ id="question-3-do-some-cuisines-have-higher-odds-of-rodent-violations-than-other
 class="section level1">
 <h1>Question 3: Do some cuisines have higher odds of rodent violations
 than others?</h1>
-<pre><code>## # A tibble: 15 × 3
-##    cuisine_description                              n_restaurants percent_rodent
-##    &lt;chr&gt;                                                    &lt;int&gt;          &lt;dbl&gt;
-##  1 American                                                  5742          63.7 
-##  2 Chinese                                                   2383          70.7 
-##  3 Café/Coffee/Tea                                           1799          49.2 
-##  4 Other                                                     1525           5.05
-##  5 Pizza                                                     1210          66.9 
-##  6 Italian                                                    965          68.3 
-##  7 Mexican                                                    957          70.5 
-##  8 Japanese                                                   872          62.3 
-##  9 Latin (Cuban, Dominican, Puerto Rican, South &amp; …           833          77.7 
-## 10 Bakery                                                     748          67.1 
-## 11 Caribbean                                                  704          78.8 
-## 12 Spanish                                                    633          73.1 
-## 13 Donuts                                                     525          45.0 
-## 14 Chicken                                                    511          70.6 
-## 15 Pizza/Italian                                              476          73.1</code></pre>
-<pre><code>## # A tibble: 8 × 5
-##   term                                     estimate std.error statistic  p.value
-##   &lt;chr&gt;                                       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
-## 1 (Intercept)                                0.563     0.0274    20.5   2.14e-93
-## 2 cuisine_descriptionCafé/Coffee/Tea        -0.595     0.0546   -10.9   1.12e-27
-## 3 cuisine_descriptionChinese                 0.319     0.0527     6.04  1.50e- 9
-## 4 cuisine_descriptionItalian                 0.205     0.0744     2.75  6.00e- 3
-## 5 cuisine_descriptionJapanese               -0.0616    0.0751    -0.820 4.12e- 1
-## 6 cuisine_descriptionLatin (Cuban, Domini…   0.684     0.0876     7.81  5.85e-15
-## 7 cuisine_descriptionMexican                 0.310     0.0760     4.08  4.51e- 5
-## 8 cuisine_descriptionPizza                   0.139     0.0670     2.08  3.76e- 2</code></pre>
+<table>
+<colgroup>
+<col width="69%" />
+<col width="14%" />
+<col width="15%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">cuisine_description</th>
+<th align="right">n_restaurants</th>
+<th align="right">percent_rodent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">American</td>
+<td align="right">5742</td>
+<td align="right">63.7</td>
+</tr>
+<tr class="even">
+<td align="left">Chinese</td>
+<td align="right">2383</td>
+<td align="right">70.7</td>
+</tr>
+<tr class="odd">
+<td align="left">Café/Coffee/Tea</td>
+<td align="right">1799</td>
+<td align="right">49.2</td>
+</tr>
+<tr class="even">
+<td align="left">Other</td>
+<td align="right">1525</td>
+<td align="right">5.0</td>
+</tr>
+<tr class="odd">
+<td align="left">Pizza</td>
+<td align="right">1210</td>
+<td align="right">66.9</td>
+</tr>
+<tr class="even">
+<td align="left">Italian</td>
+<td align="right">965</td>
+<td align="right">68.3</td>
+</tr>
+<tr class="odd">
+<td align="left">Mexican</td>
+<td align="right">957</td>
+<td align="right">70.5</td>
+</tr>
+<tr class="even">
+<td align="left">Japanese</td>
+<td align="right">872</td>
+<td align="right">62.3</td>
+</tr>
+<tr class="odd">
+<td align="left">Latin (Cuban, Dominican, Puerto Rican, South &amp;
+Central American)</td>
+<td align="right">833</td>
+<td align="right">77.7</td>
+</tr>
+<tr class="even">
+<td align="left">Bakery</td>
+<td align="right">748</td>
+<td align="right">67.1</td>
+</tr>
+<tr class="odd">
+<td align="left">Caribbean</td>
+<td align="right">704</td>
+<td align="right">78.8</td>
+</tr>
+<tr class="even">
+<td align="left">Spanish</td>
+<td align="right">633</td>
+<td align="right">73.1</td>
+</tr>
+<tr class="odd">
+<td align="left">Donuts</td>
+<td align="right">525</td>
+<td align="right">45.0</td>
+</tr>
+<tr class="even">
+<td align="left">Chicken</td>
+<td align="right">511</td>
+<td align="right">70.6</td>
+</tr>
+<tr class="odd">
+<td align="left">Pizza/Italian</td>
+<td align="right">476</td>
+<td align="right">73.1</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col width="69%" />
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">term</th>
+<th align="right">estimate</th>
+<th align="right">std.error</th>
+<th align="right">statistic</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">(Intercept)</td>
+<td align="right">0.563</td>
+<td align="right">0.027</td>
+<td align="right">20.500</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cuisine_descriptionCafé/Coffee/Tea</td>
+<td align="right">-0.595</td>
+<td align="right">0.055</td>
+<td align="right">-10.902</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">cuisine_descriptionChinese</td>
+<td align="right">0.319</td>
+<td align="right">0.053</td>
+<td align="right">6.045</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cuisine_descriptionItalian</td>
+<td align="right">0.205</td>
+<td align="right">0.074</td>
+<td align="right">2.748</td>
+<td align="right">0.006</td>
+</tr>
+<tr class="odd">
+<td align="left">cuisine_descriptionJapanese</td>
+<td align="right">-0.062</td>
+<td align="right">0.075</td>
+<td align="right">-0.820</td>
+<td align="right">0.412</td>
+</tr>
+<tr class="even">
+<td align="left">cuisine_descriptionLatin (Cuban, Dominican, Puerto
+Rican, South &amp; Central American)</td>
+<td align="right">0.684</td>
+<td align="right">0.088</td>
+<td align="right">7.807</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">cuisine_descriptionMexican</td>
+<td align="right">0.310</td>
+<td align="right">0.076</td>
+<td align="right">4.080</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cuisine_descriptionPizza</td>
+<td align="right">0.139</td>
+<td align="right">0.067</td>
+<td align="right">2.079</td>
+<td align="right">0.038</td>
+</tr>
+</tbody>
+</table>
 <table>
 <colgroup>
 <col width="67%" />
@@ -637,18 +787,10 @@ Central American)</td>
 </tr>
 </tbody>
 </table>
-<p><img src="visualizations_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-49366385de933a7b6a5d" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-49366385de933a7b6a5d">{"x":{"data":[{"x":[0.55163407919815699,1.375303334840426,1.2269249598868093,0.94028161617707662,1.9817339518011192,1.3636680897576419,1.1493655145894701],"y":[1,6,4,2,7,5,3],"text":["cuisine: Café/Coffee/Tea<br />OR: 0.5516341","cuisine: Chinese<br />OR: 1.3753033","cuisine: Italian<br />OR: 1.2269250","cuisine: Japanese<br />OR: 0.9402816","cuisine: Latin (Cuban, Dominican, Puerto Rican, South & Central American)<br />OR: 1.9817340","cuisine: Mexican<br />OR: 1.3636681","cuisine: Pizza<br />OR: 1.1493655"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(0,0,0,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,0,0,1)"}},"hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[0.55163407919815699,1.375303334840426,1.2269249598868093,0.94028161617707662,1.9817339518011192,1.3636680897576419,1.1493655145894701],"y":[1,6,4,2,7,5,3],"text":["cuisine: Café/Coffee/Tea<br />OR: 0.5516341<br />CI_lower: 0.4956545<br />CI_upper: 0.6138738","cuisine: Chinese<br />OR: 1.3753033<br />CI_lower: 1.2407186<br />CI_upper: 1.5255744","cuisine: Italian<br />OR: 1.2269250<br />CI_lower: 1.0613615<br />CI_upper: 1.4210195","cuisine: Japanese<br />OR: 0.9402816<br />CI_lower: 0.8121317<br />CI_upper: 1.0900652","cuisine: Latin (Cuban, Dominican, Puerto Rican, South & Central American)<br />OR: 1.9817340<br />CI_lower: 1.6725935<br />CI_upper: 2.3583860","cuisine: Mexican<br />OR: 1.3636681<br />CI_lower: 1.1761455<br />CI_upper: 1.5846821","cuisine: Pizza<br />OR: 1.1493655<br />CI_lower: 1.0086349<br />CI_upper: 1.3114331"],"type":"scatter","mode":"lines","opacity":1,"line":{"color":"transparent"},"error_x":{"array":[0.06223970070192919,0.15027111409143101,0.19409453264693011,0.14978356999085185,0.37665208866441913,0.22101401321235925,0.16206760229324124],"arrayminus":[0.055979534607730808,0.13458476941612307,0.16556346558013812,0.12814989310753089,0.30914048066039457,0.18752259702404639,0.14073058974731767],"type":"data","width":140.55605029386132,"symmetric":false,"color":"rgba(0,0,0,1)"},"showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":399.63470319634717},"plot_bgcolor":"rgba(235,235,235,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724},"title":{"text":"Odds of rodent violations by cuisine","font":{"color":"rgba(0,0,0,1)","family":"","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40251796979667054,2.4515226152592939],"tickmode":"array","ticktext":["0.5","1.0","1.5","2.0"],"tickvals":[0.5,1,1.5,2],"categoryorder":"array","categoryarray":["0.5","1.0","1.5","2.0"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Odds ratio compared with American cuisine","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,7.5999999999999996],"tickmode":"array","ticktext":["Café/Coffee/Tea","Japanese","Pizza","Italian","Mexican","Chinese","Latin (Cuban, Dominican, Puerto Rican, South & Central American)"],"tickvals":[1,2,3,4.0000000000000009,5,6,7],"categoryorder":"array","categoryarray":["Café/Coffee/Tea","Japanese","Pizza","Italian","Mexican","Chinese","Latin (Cuban, Dominican, Puerto Rican, South & Central American)"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(255,255,255,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Cuisine","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[],"showlegend":false,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"","size":11.68949771689498}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"29013fb3cd4":{"x":{},"y":{},"type":"scatter"},"29022cd6743":{"x":{},"y":{},"ymin":{},"ymax":{}}},"cur_data":"29013fb3cd4","visdat":{"29013fb3cd4":["function (y) ","x"],"29022cd6743":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <p>The odds of a rodent violation differed across cuisine types. We
-excluded the “Other” category because it does not represent a specific
-cuisine type. Using American cuisine as the reference, Latin restaurants
-had the highest odds of a rodent violation, with about 1.98 times the
-odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR
-= 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had
-higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent
-violation, with an OR of 0.55. These differences were statistically
-significant because their p-values were below 0.05. Japanese restaurants
-were not significantly different from American restaurants because the
-p-value was above 0.05.</p>
+excluded the “Other” category because</p>
 </div>
 
 

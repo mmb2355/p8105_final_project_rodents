@@ -12,8 +12,8 @@ editor_options:
 
 ```{r setup, include = FALSE}
 library(tidyverse)
-library(httr)
 library(p8105.datasets)
+library(plotly)
 
 knitr::opts_chunk$set(
 echo = FALSE,
@@ -47,7 +47,7 @@ group_by(borough) |>
 summarize(percent_rodent = mean(rodent_violation) * 100)
 
 # Make bar chart of percent of restaurants with a rodent violation by borough
-borough_percent |>
+bar_plot = borough_percent |>
 mutate(borough = fct_reorder(borough, percent_rodent)) |>
 ggplot(aes(x = borough, y = percent_rodent)) +
 geom_col() +
@@ -56,6 +56,9 @@ title = "Percent of restaurants with a rodent violation by borough",
 x = "Borough",
 y = "Percent of restaurants"
 )
+
+# Make the bar chart interactive
+ggplotly(bar_plot)
 ```
 
 The plot shows Staten Island has the lowest percentage of restaurants with a rodent violation at approximately 56%, and the Bronx has the highest with approximately 69%. Brooklyn has the second highest (~ 62%), followed by Manhattan (~ 61%) and then Queens (~ 60%).
@@ -107,9 +110,12 @@ summarize(n_complaints = n())
 
 ```{r, fig.width = 10, fig.asp = .6, out.width = "100%"}
 # Make line plot of rodent complaints by month per borough
-monthly_complaints |>
+line_plot = monthly_complaints |>
 mutate(month = lubridate::month(month, label = TRUE)) |>
 ggplot(aes(x = month, y = n_complaints, color = borough, group = borough)) + geom_point() + geom_line() + labs(title = "Rodent complaints by month in 2025", x = "Month", y = "Number of complaints", color = "Borough")
+
+# Make the line plot interactive
+ggplotly(line_plot)
 ```
 
 ```{r}
@@ -159,7 +165,8 @@ cuisine_summary = restaurant_cuisine_status |>
 ```{r}
 # Look at the most common cuisine categories
 cuisine_summary |>
-  head(15)
+  head(15) |>
+  knitr::kable(digits = 1)
 ```
 
 ```{r}
@@ -190,7 +197,8 @@ cuisine_log_model = cuisine_model_df |>
   )
 
 cuisine_log_model |>
-  broom::tidy()
+  broom::tidy() |>
+  knitr::kable(digits = 3)
 ```
 
 ```{r}
@@ -219,7 +227,7 @@ cuisine_results =
     cuisine = fct_reorder(cuisine, OR)
   )
 
-cuisine_results |>
+forest_plot = cuisine_results |>
   ggplot(aes(x = cuisine, y = OR)) +
   geom_point() +
   geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
@@ -229,7 +237,9 @@ cuisine_results |>
     x = "Cuisine",
     y = "Odds ratio compared with American cuisine"
   )
+
+# Make the forest plot interactive
+ggplotly(forest_plot)
 ```
 
-The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because it does not represent a specific cuisine type. Using American cuisine as the reference, Latin restaurants had the highest odds of a rodent violation, with about 1.98 times the odds compared to American restaurants. Chinese (OR = 1.38), Mexican (OR = 1.36), Italian (OR = 1.23), and Pizza (OR = 1.15) restaurants also had higher odds. Café/Coffee/Tea restaurants had lower odds of a rodent violation, with an OR of 0.55. These differences were statistically significant because their p-values were below 0.05. Japanese restaurants were not significantly different from American restaurants because the p-value was above 0.05.
-
+The odds of a rodent violation differed across cuisine types. We excluded the “Other” category because
